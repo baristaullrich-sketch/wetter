@@ -45,6 +45,9 @@ input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;bord
 .warn .wt{font-weight:600}
 .warn .wd{padding:0 12px 12px 40px;font-size:15px}
 .warn .wd p{margin:6px 0}
+.more{margin:-4px 0 12px}
+.more>summary{cursor:pointer;color:var(--mute);font-size:15px;min-height:44px;display:flex;align-items:center}
+.more .warn{margin:6px 0}
 .sev-minor{--warnbg:#fff4b8;--warnink:#5a4a00}
 .sev-severe{--warnbg:#fde2d8;--warnink:#7a2410}
 .sev-extreme{--warnbg:#f3dcf3;--warnink:#5c1a5c}
@@ -384,14 +387,15 @@ function render(c){
   const a = c.a || {};
   const alerts = (a.alerts || []).filter(x => !x.expires || Date.parse(x.expires) / 1000 > now)
     .sort((x, y) => (SEV[y.severity] || 0) - (SEV[x.severity] || 0) || Date.parse(x.onset) - Date.parse(y.onset));
-  $('#warns').innerHTML = alerts.map(x => {
+  const cards = alerts.map(x => {
     const from = Date.parse(x.onset || x.effective) / 1000, to = x.expires ? Date.parse(x.expires) / 1000 : null;
     let end = '';
     if (to){ const z = hhmm(to) === '00:00', t2 = z ? to - 60 : to; end = ' bis ' + (dayKey(t2) === dayKey(Math.max(from, now)) ? '' : wday(t2) + ' ') + (z ? '24:00' : hhmm(to)) + ' Uhr'; }
     const start = from > now ? (dayKey(from) === dayKey(now) ? 'heute ' : wday(from) + ' ') + hhmm(from) : 'jetzt';
     return `<details class="warn sev-${esc(x.severity)}"><summary>${svg('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>')}<span><span class="wt">${esc(x.headline_de || x.event_de)}</span><br>${esc(start + end)}</span></summary>
       <div class="wd"><p>${esc(x.description_de)}</p>${x.instruction_de ? `<p><b>Hinweis:</b> ${esc(x.instruction_de)}</p>` : ''}<p class="note">Amtliche Warnung des Deutschen Wetterdienstes</p></div></details>`;
-  }).join('') + (a.error ? '<p class="note">DWD-Warnungen sind gerade nicht abrufbar.</p>' : a.outside ? '<p class="note">Amtliche Unwetterwarnungen gibt es hier nur für Orte in Deutschland.</p>' : '');
+  });
+  $('#warns').innerHTML = (cards[0] || '') + (cards.length > 1 ? `<details class="more"><summary>${cards.length - 1} weitere ${cards.length === 2 ? 'Warnung' : 'Warnungen'} anzeigen</summary>${cards.slice(1).join('')}</details>` : '') + (a.error ? '<p class="note">DWD-Warnungen sind gerade nicht abrufbar.</p>' : a.outside ? '<p class="note">Amtliche Unwetterwarnungen gibt es hier nur für Orte in Deutschland.</p>' : '');
 
   /* Jetzt */
   $('#temp').textContent = deg(cur.temperature_2m);
