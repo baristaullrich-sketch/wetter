@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wetter">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Wetter</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1b1c1e;--mute:#5f6166;--faint:#8a8c91;--line:#e6e7ea;--soft:#f4f5f7;--rain:#378ADD;--warnbg:#FAEEDA;--warnink:#633806}
+@media(prefers-color-scheme:dark){:root{--bg:#16181c;--ink:#eceef1;--mute:#a4a8b0;--faint:#7d828b;--line:#2b2f36;--soft:#1f2228;--rain:#6aa9ee;--warnbg:#3b2a10;--warnink:#fac775}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(16px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--rain);outline-offset:2px;border-radius:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.place{font-size:18px;font-weight:600;display:flex;align-items:center;gap:6px;padding:0;text-align:left}
+.place svg{width:18px;height:18px;flex:none}
+.iconbtn{display:inline-flex;align-items:center;gap:6px;padding:0 4px;color:var(--mute);font-size:14px}
+.iconbtn svg{width:22px;height:22px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:6px 12px 12px;margin:10px 0;background:var(--bg)}
+.panel[hidden]{display:none}
+.prow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.prow:last-of-type{border-bottom:0}
+.prow .pick{flex:1;text-align:left;padding:0 4px}
+.prow .pick.on{font-weight:600}
+.prow .del{width:44px;color:var(--faint)}
+input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);margin-top:8px}
+.hits button{display:block;width:100%;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.hits small{color:var(--mute)}
+.warn{background:var(--warnbg);color:var(--warnink);border-radius:12px;margin:12px 0;overflow:hidden}
+.warn summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;min-height:44px}
+.warn summary::-webkit-details-marker{display:none}
+.warn summary svg{width:20px;height:20px;flex:none;margin-top:1px}
+.warn .wt{font-weight:600}
+.warn .wd{padding:0 12px 12px 40px;font-size:15px}
+.warn .wd p{margin:6px 0}
+.sev-minor{--warnbg:#fff4b8;--warnink:#5a4a00}
+.sev-severe{--warnbg:#fde2d8;--warnink:#7a2410}
+.sev-extreme{--warnbg:#f3dcf3;--warnink:#5c1a5c}
+@media(prefers-color-scheme:dark){.sev-minor{--warnbg:#3a3410;--warnink:#f2e27a}.sev-severe{--warnbg:#41201a;--warnink:#ffb59c}.sev-extreme{--warnbg:#3a1d3a;--warnink:#f0b8f0}}
+.now{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.temp{font-size:clamp(64px,20vw,88px);font-weight:300;line-height:1;letter-spacing:-2px}
+.nowicon svg{width:72px;height:72px;color:var(--mute)}
+.cond{color:var(--mute);margin-top:4px}
+.say{font-size:17px;font-weight:600;margin:14px 0 4px;text-wrap:balance}
+.say.ice{color:#a32d2d}
+@media(prefers-color-scheme:dark){.say.ice{color:#f09595}}
+h2{font-size:14px;font-weight:600;color:var(--mute);margin:22px 0 6px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:56px;border-bottom:1px solid var(--line)}
+.bars span{flex:1;border-radius:3px 3px 0 0;background:var(--line)}
+.bars span.r{background:var(--rain)}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--faint);margin-top:4px;white-space:nowrap}
+.nowcast{font-size:15px;margin-bottom:6px}
+.band{display:flex;height:22px;border-radius:6px;overflow:hidden}
+.band span{flex:1}
+.legend{font-size:13px;color:var(--faint);margin-top:4px}
+.hours{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:2px;margin-top:10px;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.h{flex:0 0 58px;scroll-snap-align:start;text-align:center;padding:8px 0;border-radius:10px;font-variant-numeric:tabular-nums}
+.h:first-child{background:var(--soft)}
+.h .t{font-size:13px;color:var(--mute)}
+.h svg{width:26px;height:26px;margin:4px auto;display:block;color:var(--mute)}
+.h .c{font-size:13px;color:var(--rain);font-weight:600;min-height:18px}
+.h .m{font-size:12px;color:var(--faint);min-height:16px}
+.note{font-size:13px;color:var(--faint);margin:2px 0 0}
+.day{display:grid;grid-template-columns:44px 28px 46px 34px 1fr 34px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.day:last-child{border-bottom:0}
+.day svg{width:26px;height:26px;color:var(--mute)}
+.day .c{color:var(--rain);font-weight:600;font-size:14px;line-height:1.1}
+.day .c small{display:block;font-weight:400;color:var(--faint);font-size:12px}
+.day .lo{color:var(--mute);text-align:right}
+.rng{height:6px;border-radius:3px;background:var(--soft);position:relative}
+.rng i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#85B7EB,#EF9F27)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tile{background:var(--soft);border-radius:12px;padding:10px 12px}
+.tile .k{font-size:13px;color:var(--mute)}
+.tile .v{font-size:20px;font-weight:600;white-space:nowrap}
+.tile .s{font-size:13px;color:var(--mute)}
+.msg{background:var(--soft);border-radius:12px;padding:12px;margin:12px 0;font-size:15px}
+.msg[hidden]{display:none}
+footer{margin-top:26px;font-size:13px;color:var(--faint);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+footer a{color:var(--mute)}
+.refresh{color:var(--mute);display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.refresh svg{width:18px;height:18px}
+.spin svg{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin svg{animation:none}}
+.skel{opacity:.35}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <button class="place" id="placeBtn" aria-expanded="false" aria-controls="panel"><span id="placeName">Bamberg</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="iconbtn" id="gpsBtn" aria-label="Wetter am aktuellen Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>Standort</button>
+  </div>
+
+  <div class="panel" id="panel" hidden>
+    <div id="plist"></div>
+    <input type="search" id="q" placeholder="Ort hinzufügen, z. B. Nürnberg" autocomplete="off" aria-label="Ort suchen">
+    <div class="hits" id="hits"></div>
+  </div>
+
+  <div class="msg" id="msg" hidden></div>
+  <div id="warns"></div>
+
+  <section id="app" class="skel">
+    <div class="now">
+      <div>
+        <div class="temp" id="temp">–°</div>
+        <div class="cond" id="cond">Wetter wird geladen …</div>
+      </div>
+      <div class="nowicon" id="nowIcon"></div>
+    </div>
+    <p class="say" id="say" aria-live="polite"></p>
+
+    <h2>Regen oder Schnee in den nächsten 2 Stunden</h2>
+    <div class="nowcast" id="nowcast"></div>
+    <div class="bars" id="bars"></div>
+    <div class="ax" id="barsAx"></div>
+
+    <h2>Nächste 24 Stunden</h2>
+    <div class="band" id="band" aria-hidden="true"></div>
+    <div class="ax" id="bandAx"></div>
+    <div class="legend">Hellgelb = klar, grau = Wolken, blau = Regen oder Schnee, je dunkler, desto mehr</div>
+    <div class="hours" id="hours"></div>
+    <p class="note">Prozent = Chance, dass es in dieser Stunde regnet oder schneit (mindestens 0,1 mm). Sie sagt nichts darüber, wie lange oder wie stark.</p>
+
+    <h2>7 Tage</h2>
+    <div id="days"></div>
+    <p class="note">Links Tiefst-, rechts Höchstwert. Prozent = Chance auf Regen oder Schnee an diesem Tag, mm = erwartete Menge (Schnee als Schmelzwasser gerechnet).</p>
+
+    <h2>Heute im Detail</h2>
+    <div class="grid" id="tiles"></div>
+  </section>
+
+  <footer>
+    <span>Wetterdaten: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) · Warnungen: <a href="https://www.dwd.de/" rel="noopener">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev/" rel="noopener">Bright Sky</a></span>
+    <button class="refresh" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span id="stamp">Aktualisieren</span></button>
+  </footer>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const FRESH = 10 * 60 * 1000;
+
+const DEFAULT_PLACES = [
+  {id:'gps', name:'Mein Standort', gps:true},
+  {id:'bamberg', name:'Bamberg', lat:49.8988, lon:10.9028},
+  {id:'bietigheim', name:'Bietigheim-Bissingen', lat:48.9500, lon:9.1333}
+];
+let places = store.get('wx.places', DEFAULT_PLACES);
+if (!places.some(p => p.gps)) places.unshift(DEFAULT_PLACES[0]);
+let currentId = store.get('wx.current', 'bamberg');
+if (!places.some(p => p.id === currentId)) currentId = places[1] ? places[1].id : 'gps';
+let busy = false;
+
+/* ---------- Symbole ---------- */
+const P = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  cloud: '<path d="M7 19h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 11.1 4 4 0 0 0 7 19z"/>',
+  sunsmall: '<circle cx="8" cy="8" r="3"/><path d="M8 2v1.2M2 8h1.2M3.8 3.8l.9.9M12.2 3.8l-.9.9"/>',
+  moonsmall: '<path d="M11.5 9.5A4.5 4.5 0 0 1 5.5 3.5a4.5 4.5 0 1 0 6 6z"/>',
+  cloudhi: '<path d="M7 15h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 7.1 4 4 0 0 0 7 15z"/>',
+  rain: '<path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+  snow: '<path d="M8 19h.01M12 21h.01M16 19h.01M10 22.5h.01M14 22.5h.01" stroke-width="2.6"/>',
+  bolt: '<path d="M13 16l-3 4h4l-3 4"/>',
+  fog: '<path d="M7 14h10.5a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 7.6 3.3 3.3 0 0 0 7 14z"/><path d="M4 17.5h16M7 21h10" stroke-dasharray="3 2"/>'
+};
+const svg = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+function kind(code){
+  if (code === 0 || code === 1) return 'clear';
+  if (code === 2) return 'partly';
+  if (code === 3) return 'cloud';
+  if (code === 45 || code === 48) return 'fog';
+  if ([71,73,75,77,85,86].includes(code)) return 'snow';
+  if (code >= 95) return 'storm';
+  if (code >= 51) return 'rain';
+  return 'cloud';
+}
+function icon(code, day = true){
+  const k = kind(code);
+  if (k === 'clear') return svg(day ? P.sun : P.moon);
+  if (k === 'partly') return svg((day ? P.sunsmall : P.moonsmall) + '<path d="M9 19h9a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 9 12.1 3.5 3.5 0 0 0 9 19z"/>');
+  if (k === 'cloud') return svg(P.cloud);
+  if (k === 'fog') return svg(P.fog);
+  if (k === 'rain') return svg(P.cloudhi + P.rain);
+  if (k === 'snow') return svg(P.cloudhi + P.snow);
+  return svg(P.cloudhi + P.bolt);
+}
+const TEXT = {0:'Klar',1:'Überwiegend klar',2:'Teilweise bewölkt',3:'Bedeckt',45:'Nebel',48:'Nebel mit Reif',51:'Leichter Nieselregen',53:'Nieselregen',55:'Starker Nieselregen',56:'Gefrierender Nieselregen',57:'Gefrierender Nieselregen',61:'Leichter Regen',63:'Regen',65:'Starker Regen',66:'Gefrierender Regen',67:'Starker gefrierender Regen',71:'Leichter Schneefall',73:'Schneefall',75:'Starker Schneefall',77:'Schneegriesel',80:'Leichte Regenschauer',81:'Regenschauer',82:'Starke Regenschauer',85:'Schneeschauer',86:'Starke Schneeschauer',95:'Gewitter',96:'Gewitter mit Hagel',99:'Gewitter mit Hagel'};
+const FREEZE = [56,57,66,67];
+
+/* ---------- Zeit ---------- */
+let tz = 'Europe/Berlin';
+const fmt = (t, o) => new Intl.DateTimeFormat('de-DE', {timeZone: tz, ...o}).format(new Date(t * 1000));
+const hhmm = t => fmt(t, {hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+const hh = t => hhmm(t).slice(0, 2);
+const dayKey = t => fmt(t, {year:'numeric', month:'2-digit', day:'2-digit'});
+const wday = t => fmt(t, {weekday:'short'}).replace('.', '');
+const num = (v, d = 0) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('de-DE', {minimumFractionDigits: d, maximumFractionDigits: d});
+const deg = v => (Math.round(v) === 0 ? '0' : num(v).replace(/^-/, '−')) + '°';
+
+/* ---------- Orte ---------- */
+function renderPlaces(){
+  const cur = places.find(p => p.id === currentId);
+  $('#placeName').textContent = cur ? (cur.gps ? (cur.label || 'Mein Standort') : cur.name) : 'Ort wählen';
+  $('#plist').innerHTML = places.map(p => `
+    <div class="prow">
+      <button class="pick ${p.id === currentId ? 'on' : ''}" data-id="${esc(p.id)}">${p.gps ? 'Mein Standort' + (p.label ? ' (' + esc(p.label) + ')' : '') : esc(p.name)}</button>
+      ${p.gps ? '' : `<button class="del" data-del="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">✕</button>`}
+    </div>`).join('');
+}
+function togglePanel(open){
+  const pn = $('#panel');
+  pn.hidden = open === undefined ? !pn.hidden : !open;
+  $('#placeBtn').setAttribute('aria-expanded', String(!pn.hidden));
+  if (!pn.hidden) renderPlaces();
+}
+$('#placeBtn').addEventListener('click', () => togglePanel());
+$('#plist').addEventListener('click', e => {
+  const pick = e.target.closest('[data-id]'), del = e.target.closest('[data-del]');
+  if (del){
+    places = places.filter(p => p.id !== del.dataset.del);
+    store.set('wx.places', places);
+    if (currentId === del.dataset.del){ currentId = (places.find(p => !p.gps) || places[0]).id; store.set('wx.current', currentId); load(); }
+    renderPlaces();
+  } else if (pick){
+    select(pick.dataset.id);
+  }
+});
+let prevId = null;
+function select(id){
+  if (id !== currentId) prevId = currentId;
+  currentId = id; store.set('wx.current', id);
+  togglePanel(false); renderPlaces(); load();
+}
+$('#gpsBtn').addEventListener('click', () => select('gps'));
+
+let qTimer;
+$('#q').addEventListener('input', e => {
+  clearTimeout(qTimer);
+  const q = e.target.value.trim();
+  if (q.length < 2){ $('#hits').innerHTML = ''; return; }
+  qTimer = setTimeout(async () => {
+    try {
+      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=de&format=json`);
+      const j = await r.json();
+      const res = j.results || [];
+      $('#hits').innerHTML = res.length ? res.map((x, i) => `<button data-hit="${i}">${esc(x.name)} <small>${esc([x.admin1, x.country].filter(Boolean).join(', '))}</small></button>`).join('') : '<p class="note">Kein Ort gefunden.</p>';
+      $('#hits').onclick = ev => {
+        const b = ev.target.closest('[data-hit]'); if (!b) return;
+        const x = res[+b.dataset.hit];
+        const id = 'p' + x.id;
+        if (!places.some(p => p.id === id)) places.push({id, name: x.name, lat: x.latitude, lon: x.longitude});
+        store.set('wx.places', places);
+        $('#q').value = ''; $('#hits').innerHTML = '';
+        select(id);
+      };
+    } catch(err){ $('#hits').innerHTML = '<p class="note">Suche gerade nicht möglich.</p>'; }
+  }, 300);
+});
+
+/* ---------- Daten holen ---------- */
+function showMsg(t){ const m = $('#msg'); m.textContent = t || ''; m.hidden = !t; }
+function gpsPosition(){
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('nogeo'));
+    navigator.geolocation.getCurrentPosition(
+      p => res({lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3)}),
+      e => rej(e), {enableHighAccuracy:false, timeout:12000, maximumAge:600000});
+  });
+}
+const API = (lat, lon) => 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+  '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day,precipitation,cloud_cover' +
+  '&minutely_15=precipitation&forecast_minutely_15=9' +
+  '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,is_day' +
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max' +
+  '&timezone=auto&timeformat=unixtime&forecast_days=7';
+
+class UserErr extends Error {}
+let pending = false;
+function pruneCache(){
+  try {
+    for (let k = localStorage.length - 1; k >= 0; k--){
+      const key = localStorage.key(k);
+      if (key && key.startsWith('wx.cache.')){
+        const v = JSON.parse(localStorage.getItem(key) || '{}');
+        if (!v.at || Date.now() - v.at > 86400000) localStorage.removeItem(key);
+      }
+    }
+  } catch(e){}
+}
+async function load(force = false){
+  if (busy){ pending = true; return; }
+  busy = true;
+  $('#refresh').classList.add('spin'); showMsg('');
+  let shown = places.find(p => p.id === currentId) || places.find(p => !p.gps) || places[0];
+  let note = '';
+  try {
+    let lat = shown.lat, lon = shown.lon;
+    if (shown.gps){
+      showMsg('Standort wird ermittelt …');
+      try { ({lat, lon} = await gpsPosition()); shown.lat = lat; shown.lon = lon; store.set('wx.places', places); }
+      catch(e){
+        if (shown.lat == null){
+          const back = places.find(p => p.id === prevId && !p.gps) || places.find(p => !p.gps);
+          if (!back) throw new UserErr('Standort nicht verfügbar. Bitte die Standortfreigabe erlauben oder oben einen Ort hinzufügen.');
+          currentId = back.id; store.set('wx.current', back.id);
+          note = 'Standort nicht verfügbar, angezeigt wird ' + back.name + '. Bitte die Standortfreigabe für diese Seite erlauben (in den Einstellungen des Browsers oder Handys).';
+          shown = back; lat = back.lat; lon = back.lon;
+        } else {
+          note = 'Standort gerade nicht abrufbar, angezeigt wird der zuletzt bekannte.';
+        }
+      }
+      showMsg('');
+    }
+    const key = 'wx.cache.' + lat + ',' + lon;
+    let c = store.get(key, null);
+    const age = c ? Date.now() - c.at : Infinity;
+    if (!c || age > FRESH || ((force || (c.a && c.a.error)) && age > 60000)){
+      const [w, a] = await Promise.all([
+        fetch(API(lat, lon)).then(r => { if (!r.ok) throw new Error('api'); return r.json(); }),
+        fetch(`https://api.brightsky.dev/alerts?lat=${lat}&lon=${lon}`)
+          .then(r => r.ok ? r.json() : (r.status === 404 ? {outside: true, alerts: []} : {error: true, alerts: []}))
+          .catch(() => ({error: true, alerts: []}))
+      ]);
+      c = {at: Date.now(), w, a};
+      pruneCache(); store.set(key, c);
+    }
+    if (shown.gps){
+      const loc = c.a && c.a.location, n = loc && (loc.district || loc.name_short || loc.name);
+      if (n){ shown.label = n; store.set('wx.places', places); }
+    }
+    render(c);
+    showMsg(note);
+  } catch(err){
+    const old = shown.lat != null ? store.get('wx.cache.' + shown.lat + ',' + shown.lon, null) : null;
+    if (old){ render(old); showMsg('Keine Verbindung. Angezeigt werden die Daten vom ' + new Date(old.at).toLocaleString('de-DE', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) + ' Uhr.'); }
+    else showMsg(err instanceof UserErr ? err.message : 'Wetterdaten konnten nicht geladen werden. Bitte später erneut versuchen.');
+  } finally {
+    busy = false; $('#refresh').classList.remove('spin'); renderPlaces();
+    if (pending){ pending = false; load(); }
+  }
+}
+$('#refresh').addEventListener('click', () => load(true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+
+/* ---------- Darstellen ----------
+   Wichtig: Open-Meteo gibt Regenmenge, Regenchance und Wettercode einer Stunde
+   jeweils für die Stunde VOR dem Zeitstempel an (18:00 = 17 bis 18 Uhr).
+   Hier wird jede Stunde nach ihrem Beginn beschriftet, deshalb Index i + 1. */
+const SEV = {extreme: 4, severe: 3, moderate: 2, minor: 1};
+function render(c){
+  const w = c.w; tz = w.timezone || 'Europe/Berlin';
+  const cur = w.current, H = w.hourly, D = w.daily, M = w.minutely_15;
+  const now = Date.now() / 1000;
+  $('#app').classList.remove('skel');
+  const PR = i => H.precipitation[i + 1] ?? 0;
+  const PP = i => H.precipitation_probability[i + 1] ?? 0;
+  const WC = i => H.weather_code[i + 1] ?? H.weather_code[i];
+  let dT = D.time.findIndex(t => dayKey(t) === dayKey(now)); if (dT < 0) dT = 0;
+  const tomorrowKey = dayKey(D.time[dT + 1] ?? now + 90000);
+  const dayWord = t => dayKey(t) === dayKey(now) ? '' : dayKey(t) === tomorrowKey ? 'morgen ' : wday(t) + ' ';
+
+  /* Warnungen */
+  const a = c.a || {};
+  const alerts = (a.alerts || []).filter(x => !x.expires || Date.parse(x.expires) / 1000 > now)
+    .sort((x, y) => (SEV[y.severity] || 0) - (SEV[x.severity] || 0) || Date.parse(x.onset) - Date.parse(y.onset));
+  $('#warns').innerHTML = alerts.map(x => {
+    const from = Date.parse(x.onset || x.effective) / 1000, to = x.expires ? Date.parse(x.expires) / 1000 : null;
+    let end = '';
+    if (to){ const z = hhmm(to) === '00:00', t2 = z ? to - 60 : to; end = ' bis ' + (dayKey(t2) === dayKey(Math.max(from, now)) ? '' : wday(t2) + ' ') + (z ? '24:00' : hhmm(to)) + ' Uhr'; }
+    const start = from > now ? (dayKey(from) === dayKey(now) ? 'heute ' : wday(from) + ' ') + hhmm(from) : 'jetzt';
+    return `<details class="warn sev-${esc(x.severity)}"><summary>${svg('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>')}<span><span class="wt">${esc(x.headline_de || x.event_de)}</span><br>${esc(start + end)}</span></summary>
+      <div class="wd"><p>${esc(x.description_de)}</p>${x.instruction_de ? `<p><b>Hinweis:</b> ${esc(x.instruction_de)}</p>` : ''}<p class="note">Amtliche Warnung des Deutschen Wetterdienstes</p></div></details>`;
+  }).join('') + (a.error ? '<p class="note">DWD-Warnungen sind gerade nicht abrufbar.</p>' : a.outside ? '<p class="note">Amtliche Unwetterwarnungen gibt es hier nur für Orte in Deutschland.</p>' : '');
+
+  /* Jetzt */
+  $('#temp').textContent = deg(cur.temperature_2m);
+  $('#nowIcon').innerHTML = icon(cur.weather_code, cur.is_day);
+  $('#cond').textContent = (TEXT[cur.weather_code] || '') + ' · gefühlt ' + deg(cur.apparent_temperature) + ' · heute ' + deg(D.temperature_2m_min[dT]) + ' bis ' + deg(D.temperature_2m_max[dT]);
+
+  /* Stunden ab der laufenden Stunde */
+  let i0 = H.time.findIndex(t => t + 3600 > now); if (i0 < 0) i0 = 0;
+  const idx = Array.from({length: 24}, (_, k) => i0 + k).filter(i => i + 1 < H.time.length);
+
+  /* Kurzfrist 2 h: jeder Wert gilt für die 15 Minuten vor seinem Zeitstempel */
+  const slots = (M ? M.time.map((t, k) => ({s: t - 900, e: t, p: M.precipitation[k] || 0})) : []).filter(x => x.e > now).slice(0, 8);
+  const mx = Math.max(0.5, ...slots.map(x => x.p));
+  $('#bars').innerHTML = slots.map(x => `<span class="${x.p >= 0.05 ? 'r' : ''}" style="height:${x.p >= 0.05 ? Math.max(10, x.p / mx * 100) : 4}%" title="${hhmm(x.s)} Uhr: ${num(x.p * 4, 1)} mm pro Stunde"></span>`).join('');
+  $('#barsAx').innerHTML = slots.length ? `<span>${hhmm(slots[0].s)}</span><span>${hhmm(slots[Math.floor(slots.length / 2)].s)}</span><span>${hhmm(slots[slots.length - 1].e)}</span>` : '';
+  const wetM = slots.findIndex(x => x.p >= 0.05);
+  const lastEnd = slots.length ? slots[slots.length - 1].e : now;
+  const intensity = v => v < 1 ? 'leichter' : v < 4 ? 'mäßiger' : 'starker';
+  const precipWord = code => kind(code) === 'snow' ? 'Schnee' : FREEZE.includes(code) ? 'gefrierender Regen' : 'Regen';
+  const wordNow = precipWord(cur.weather_code >= 51 ? cur.weather_code : WC(i0));
+  if (!slots.length) $('#nowcast').textContent = 'Für diesen Ort gibt es keine Kurzfristvorhersage.';
+  else if (wetM < 0) $('#nowcast').textContent = 'Kein Regen oder Schnee in den nächsten 2 Stunden.';
+  else {
+    const peak = Math.max(...slots.map(x => x.p)) * 4;
+    const endK = slots.findIndex((x, k) => k > wetM && x.p < 0.05);
+    $('#nowcast').textContent = (slots[wetM].s <= now ? 'Gerade ' + intensity(peak) + ' ' + wordNow : 'Ab ca. ' + hhmm(slots[wetM].s) + ' Uhr ' + intensity(peak) + ' ' + wordNow) + (endK > 0 ? ', bis ca. ' + hhmm(slots[endK].s) + ' Uhr.' : '.');
+  }
+
+  /* Satz oben */
+  const wet = i => PR(i) >= 0.1 || PP(i) >= 60;
+  const at = (t, exact) => dayWord(t) + (exact ? hhmm(t) + ' Uhr' : Number(hh(t)) + ' Uhr');
+  let say;
+  if (wetM >= 0 && slots[wetM].s <= now){
+    const end = idx.find(i => i > i0 && !wet(i) && H.time[i] >= lastEnd - 3600);
+    say = (wordNow === 'Schnee' ? 'Es schneit' : 'Es regnet') + (end ? ', trocken ab ca. ' + at(H.time[end]) + '.' : ', das hält noch länger an.');
+  } else if (wetM > 0){
+    say = 'Trocken bis ca. ' + at(slots[wetM].s, true) + ', dann ' + wordNow + '.';
+  } else {
+    const first = idx.find(i => wet(i) && H.time[i] + 3600 > lastEnd);
+    if (first !== undefined){
+      const t = Math.max(H.time[first], Math.ceil(lastEnd / 3600) * 3600);
+      say = 'Trocken bis ca. ' + at(t) + ', dann ' + precipWord(WC(first)) + (PP(first) < 70 ? ' möglich' : '') + '.';
+    } else {
+      const maxP = Math.max(0, ...idx.map(PP));
+      say = maxP < 30 ? 'Die nächsten 24 Stunden bleibt es trocken.' : 'Meist trocken, einzelne Schauer möglich.';
+    }
+  }
+  const ice = idx.some(i => FREEZE.includes(WC(i)) || (PR(i) >= 0.1 && H.temperature_2m[i] <= 1 && kind(WC(i)) === 'rain'));
+  if (ice) say += ' Achtung, Glättegefahr.';
+  $('#say').textContent = say; $('#say').classList.toggle('ice', ice);
+
+  /* 24-h-Leiste und Stunden */
+  const col = i => {
+    const p = PR(i), cc = H.cloud_cover[i];
+    if (p >= 2.5) return '#185FA5'; if (p >= 0.5) return '#378ADD'; if (p >= 0.1) return '#85B7EB';
+    return cc < 20 ? '#f6f1dd' : cc < 50 ? '#e3e6eb' : cc < 80 ? '#c9ced6' : '#a9b0bb';
+  };
+  $('#band').innerHTML = idx.map(i => `<span style="background:${col(i)}"></span>`).join('');
+  $('#bandAx').innerHTML = [0, 6, 12, 18, 23].filter(k => idx[k] !== undefined).map(k => `<span>${k === 0 ? 'jetzt' : hh(H.time[idx[k]]) + ' Uhr'}</span>`).join('');
+  $('#hours').innerHTML = idx.map((i, k) => {
+    const pr = PP(i), mm = PR(i);
+    return `<div class="h"><div class="t">${k === 0 ? 'jetzt' : hh(H.time[i]) + ' Uhr'}</div>${icon(WC(i), H.is_day[i])}<div>${deg(H.temperature_2m[i])}</div><div class="c">${pr >= 10 ? num(pr) + ' %' : ''}</div><div class="m">${mm >= 0.1 ? num(mm, 1) + ' mm' : ''}</div></div>`;
+  }).join('');
+
+  /* 7 Tage; heute nur die restlichen Stunden */
+  const ks = D.time.map((t, k) => k).filter(k => k >= dT);
+  const lo = Math.min(...ks.map(k => D.temperature_2m_min[k])), hi = Math.max(...ks.map(k => D.temperature_2m_max[k])), span = Math.max(1, hi - lo);
+  const rest = idx.filter(i => dayKey(H.time[i]) === dayKey(now));
+  $('#days').innerHTML = ks.map(k => {
+    const a1 = (D.temperature_2m_min[k] - lo) / span * 100, b1 = (D.temperature_2m_max[k] - lo) / span * 100;
+    let pr = D.precipitation_probability_max[k], sum = D.precipitation_sum[k], code = D.weather_code[k];
+    if (k === dT && rest.length){
+      pr = Math.max(0, ...rest.map(PP)); sum = rest.reduce((s, i) => s + PR(i), 0);
+      if (pr < 30) code = cur.weather_code;
+    }
+    return `<div class="day"><span>${k === dT ? 'Heute' : wday(D.time[k])}</span>${icon(code, true)}<span class="c">${pr != null ? num(pr) + ' %' : ''}${sum >= 0.1 ? `<small>${num(sum, 1)} mm</small>` : ''}</span><span class="lo">${deg(D.temperature_2m_min[k])}</span><div class="rng" title="${esc(TEXT[code] || '')}"><i style="left:${a1}%;right:${100 - b1}%"></i></div><span>${deg(D.temperature_2m_max[k])}</span></div>`;
+  }).join('');
+
+  /* Details */
+  const dir = ['N','NO','O','SO','S','SW','W','NW'][Math.round(cur.wind_direction_10m / 45) % 8];
+  const uv = D.uv_index_max[dT] ?? 0;
+  const uvL = uv < 3 ? 'niedrig' : uv < 6 ? 'mittel' : uv < 8 ? 'hoch' : uv < 11 ? 'sehr hoch' : 'extrem';
+  const tiles = [
+    ['Fühlt sich an wie', deg(cur.apparent_temperature), 'gemessen ' + deg(cur.temperature_2m) + ', mit Wind und Luftfeuchte'],
+    ['Wind aus ' + dir, num(cur.wind_speed_10m) + ' km/h', 'Böen bis ' + num(cur.wind_gusts_10m) + ' km/h'],
+    ['UV-Index heute', num(uv, uv < 10 ? 1 : 0), uvL + ' (Skala 0 bis 11+)' + (uv >= 3 ? ', Sonnenschutz sinnvoll' : '')],
+    ['Sonnenaufgang', hhmm(D.sunrise[dT]) + ' Uhr', 'Untergang ' + hhmm(D.sunset[dT]) + ' Uhr']
+  ];
+  $('#tiles').innerHTML = tiles.map(x => `<div class="tile"><div class="k">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join('');
+
+  $('#stamp').textContent = 'Aktualisieren · Stand ' + new Date(c.at).toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) + ' Uhr';
+}
+
+renderPlaces();
+load();
+}
+</script>
+</body>
+</html>
