@@ -66,9 +66,9 @@ body[data-theme="D"] .stat b{font-weight:800}
 .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
 .list{padding:0 16px}
-.card{display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:0 14px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);margin-bottom:10px;padding:14px 14px 14px 0}
+.card{cursor:pointer;display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:0 14px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);margin-bottom:10px;padding:14px 14px 14px 0}
 .bar{grid-column:1;grid-row:1;align-self:stretch}
-.card>div{grid-column:2;grid-row:1;min-width:0}
+.card>div:not(.count){grid-column:2;grid-row:1;min-width:0}
 .card .winery{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .card .wname{font-family:var(--head);font-size:19px;line-height:1.2;margin:3px 0 4px}
 body[data-theme="D"] .card .wname{font-weight:800;font-size:18px}
@@ -313,7 +313,7 @@ function render(){
   document.getElementById('list').innerHTML = list.length ? list.map(w=>{
     const s = status(w);
     const loc = [w.rack&&'Regal '+w.rack, w.row&&'Reihe '+w.row].filter(Boolean).join(' · ');
-    return `<button class="card" data-id="${w.id}">
+    return `<div class="card" role="button" tabindex="0" data-id="${w.id}">
       <span class="bar" style="background:var(--${w.color})"></span>
       <div>
         <div class="winery">${esc(w.winery)}</div>
@@ -322,7 +322,7 @@ function render(){
         ${s?`<span class="badge st-${s[0]}">${s[1]}</span>`:''}
       </div>
       <div class="count">${w.qty}<small>Fl.</small></div>
-    </button>`}).join('') : `<div class="empty">Keine Flaschen gefunden.</div>`;
+    </div>`}).join('') : `<div class="empty">Keine Flaschen gefunden.</div>`;
 
   document.getElementById('history').innerHTML = db.history.length ? db.history.slice().reverse().map(h=>`
     <div class="note">
