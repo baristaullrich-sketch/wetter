@@ -8,260 +8,165 @@
 <title>Kellerbuch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
-   Vier Entwürfe aus der Weinwelt
-   A Château     klassisches Bordeaux-Etikett, Papier, Bordeauxtinte
-   B Vin Nature  Naturwein-Etiketten, Farbflächen, runde Formen
-   C Weinkarte   Restaurant-Weinkarte, Punktlinien, nach Farbe gruppiert
-   D Gewölbe     Kerzenlicht im Gewölbekeller, Flaschen-Silhouetten
+   Kellerbuch  ·  Aufbau Weinkarte, Optik Château
    ===================================================================== */
-body[data-theme="A"]{
-  --bg:#f1e9da; --bg2:radial-gradient(120% 80% at 50% 0%,#f8f2e6 0%,#efe5d2 60%,#e7dcc6 100%);
-  --surface:#f8f3e9; --line:#c9b79a; --text:#3a0f18; --muted:#8a6b5a; --accent:#7a1b2b; --accent-ink:#f8f3e9; --gold:#a07d3b;
-  --head:"Cormorant Garamond",Georgia,serif; --body:"Cormorant Garamond",Georgia,serif; --r:0px; --fs:17px;
-  --red:#7a1b2b; --white:#c9a948; --rose:#c97a86; --spark:#b9ad7a; --sweet:#b9772a;
+:root{
+  --bg:#f1e9da; --paper:radial-gradient(120% 80% at 50% 0%,#f8f2e6 0%,#f0e7d5 60%,#e9dfca 100%);
+  --surface:#f8f3e9; --line:#cdbb9e; --text:#3a0f18; --muted:#86695a; --accent:#7a1b2b; --accent-ink:#f8f3e9; --gold:#a07d3b;
+  --head:"Cormorant Garamond",Georgia,serif; --body:"EB Garamond",Georgia,serif;
 }
-body[data-theme="B"]{
-  --bg:#f3eee4; --bg2:#f3eee4;
-  --surface:#fffaf0; --line:#2b2a26; --text:#2b2a26; --muted:#6e675b; --accent:#d9573b; --accent-ink:#fffaf0; --gold:#d9573b;
-  --head:"Fraunces",Georgia,serif; --body:"Fraunces",Georgia,serif; --r:22px; --fs:16px;
-  --red:#e7a08a; --white:#ecd98f; --rose:#f4bcc0; --spark:#c9dcb8; --sweet:#f2bf6e;
-}
-body[data-theme="C"]{
-  --bg:#fbf9f3; --bg2:#fbf9f3;
-  --surface:#fbf9f3; --line:#cfc8b8; --text:#1d1c19; --muted:#716b5f; --accent:#2f4a3a; --accent-ink:#fbf9f3; --gold:#2f4a3a;
-  --head:"EB Garamond",Georgia,serif; --body:"EB Garamond",Georgia,serif; --r:0px; --fs:17px;
-  --red:#7b2230; --white:#b89a3c; --rose:#c47884; --spark:#8c8a5c; --sweet:#a8691f;
-}
-body[data-theme="D"]{
-  --bg:#15120e; --bg2:radial-gradient(90% 60% at 50% 0%,#3a2a17 0%,#1d1710 45%,#110e0b 100%);
-  --surface:rgba(255,236,200,.045); --line:rgba(224,164,74,.28); --text:#efe3cc; --muted:#a8977a; --accent:#e0a44a; --accent-ink:#1a130b; --gold:#e0a44a;
-  --head:"Cinzel",Georgia,serif; --body:"Cormorant Garamond",Georgia,serif; --r:2px; --fs:18px;
-  --red:#7d1626; --white:#d8b84a; --rose:#d77d8a; --spark:#e8d68a; --sweet:#c8832a;
-}
-
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:var(--fs);-webkit-font-smoothing:antialiased}
-body{background:var(--bg2);background-attachment:fixed;min-height:100vh;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+html,body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;-webkit-font-smoothing:antialiased}
+body{background:var(--paper);background-attachment:fixed;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0}
-
-/* ---------- Entwurfsumschalter (nur für die Auswahl) ---------- */
-.switcher{display:flex;align-items:center;gap:6px;padding:8px 14px;font:12px/1.2 -apple-system,system-ui,sans-serif;color:var(--muted);border-bottom:1px solid var(--line)}
-.switcher button{border:1px solid var(--line);padding:4px 10px;font:600 12px -apple-system,system-ui,sans-serif;color:var(--text)}
-.switcher button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.switcher .name{margin-left:auto;text-align:right}
+.sc{font-variant:small-caps;letter-spacing:.08em}
 
 /* ---------- Kopf ---------- */
-header{padding:26px 18px 6px;position:relative}
-.brand{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
-h1{font-family:var(--head);font-weight:500;font-size:40px;line-height:1.02;margin-top:6px}
-.sub{display:none;color:var(--muted);font-style:italic;margin-top:6px}
+header{padding:34px 18px 6px;text-align:center}
+.brand{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
+.brand::before,.brand::after{content:" ❦ ";letter-spacing:0}
+h1{font-family:var(--head);font-weight:500;font-size:42px;line-height:1.05;margin-top:8px;font-variant:small-caps;letter-spacing:.05em}
+.sub{color:var(--muted);font-style:italic;margin-top:4px}
+.rule{border:0;border-top:3px double var(--line);margin:16px 18px 0}
 
 /* ---------- Kennzahlen ---------- */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.stat{padding:12px 4px;text-align:center}
-.stat b{display:block;font-family:var(--head);font-size:26px;font-weight:500;line-height:1.1}
-.stat span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin:12px 18px 0;font-style:italic;color:var(--muted)}
+.stats b{font-style:normal;color:var(--text);font-family:var(--head);font-size:21px;font-weight:600;margin-right:4px}
 
 /* ---------- Suche & Filter ---------- */
-.tools{padding:16px 18px 0}
-.search{width:100%;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);outline:none}
+.tools{padding:14px 18px 0}
+.search{width:100%;padding:10px 4px;background:transparent;border:0;border-bottom:1px solid var(--line);outline:none;font-style:italic;text-align:center}
 .search::placeholder{color:var(--muted)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 18px 14px;scrollbar-width:none}
+.chips{display:flex;gap:18px;overflow-x:auto;padding:12px 18px 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);border-radius:var(--r);padding:6px 13px;white-space:nowrap}
-.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip{flex:none;padding:2px 0;font-style:italic;color:var(--muted);white-space:nowrap}
+.chip.on{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
 
-/* ---------- Liste: Grundaufbau ---------- */
+/* ---------- Weinkarte ---------- */
 .list{padding:0 18px}
-.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
-.card .bottle,.card .seal,.card .leader,.card .vint{display:none}
-.info{min-width:0}
-.winery{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.wname{font-family:var(--head);font-size:22px;line-height:1.15;margin:3px 0 4px}
-.meta{color:var(--muted);font-size:.92em}
-.count{text-align:right;font-family:var(--head);font-size:28px;line-height:1}
-.count small{display:block;font-family:var(--body);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
-.badge{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:3px 7px;border:1px solid currentColor;border-radius:var(--r);margin-top:8px}
-.st-ready{color:var(--accent)} .st-soon{color:#b7791f} .st-over{color:#a3242f} .st-keep{color:var(--muted)}
-.group{display:none}
+.group{display:flex;align-items:center;gap:12px;font-family:var(--head);font-variant:small-caps;letter-spacing:.24em;font-size:21px;color:var(--accent);margin:24px 0 4px}
+.group::before,.group::after{content:"";flex:1;border-top:1px solid var(--line)}
+.card{display:grid;grid-template-columns:minmax(0,max-content) minmax(24px,1fr) auto;gap:0 8px;cursor:pointer;padding:11px 0;border-bottom:1px solid rgba(205,187,158,.45)}
+.card:last-child{border-bottom:0}
+.info{grid-column:1;grid-row:1/3;min-width:0}
+.winery{display:inline;font-variant:small-caps;letter-spacing:.06em}
+.winery::after{content:", "}
+.wname{display:inline;font-family:var(--head);font-size:20px;font-weight:600}
+.meta{font-style:italic;font-size:15px;color:var(--muted);margin-top:1px}
+.leader{grid-column:2;grid-row:1;align-self:start;height:1.05em;border-bottom:1.5px dotted var(--muted)}
+.count{grid-column:3;grid-row:1;font-family:var(--head);font-size:20px;font-weight:600;white-space:nowrap}
+.count small{font-family:var(--body);font-size:15px;font-style:italic;font-weight:400;color:var(--muted)}
+.pts{grid-column:3;grid-row:2;text-align:right;font-style:italic;font-size:14px;color:var(--gold)}
+.badge{display:inline-block;font-style:italic;font-size:15px;margin-top:2px}
+.badge::before{content:"◆ ";font-size:10px;vertical-align:2px}
+.st-ready{color:var(--accent)} .st-soon{color:#a86a1a} .st-over{color:#a3242f} .st-keep{color:var(--muted)}
 .empty{padding:40px 16px;text-align:center;color:var(--muted);font-style:italic}
 
-/* =================== A  CHÂTEAU =================== */
-body[data-theme="A"] header{text-align:center;padding-top:34px}
-body[data-theme="A"] .brand::before,body[data-theme="A"] .brand::after{content:" ❦ ";letter-spacing:0;color:var(--gold)}
-body[data-theme="A"] h1{font-style:italic;font-size:46px;font-weight:500}
-body[data-theme="A"] .sub{display:block;font-size:15px}
-body[data-theme="A"] .stats{border-top:3px double var(--line);border-bottom:3px double var(--line)}
-body[data-theme="A"] .stat b{font-style:italic}
-body[data-theme="A"] .search{text-align:center;font-style:italic;background:transparent}
-body[data-theme="A"] .chips{justify-content:flex-start}
-body[data-theme="A"] .chip{border:0;border-bottom:1px solid transparent;padding:4px 6px;font-variant:small-caps;letter-spacing:.06em;font-size:18px;color:var(--muted)}
-body[data-theme="A"] .chip.on{background:none;color:var(--accent);border-bottom-color:var(--accent)}
-body[data-theme="A"] .card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 18px 18px;margin-bottom:18px;
-  box-shadow:inset 0 0 0 5px var(--surface),inset 0 0 0 6px var(--line);border-color:var(--line)}
-body[data-theme="A"] .card .seal{display:block;width:14px;height:14px;border-radius:50%;margin-bottom:8px;box-shadow:0 0 0 3px var(--surface),0 0 0 4px var(--line)}
-body[data-theme="A"] .card .vint{display:block;font-family:var(--head);font-size:34px;font-weight:600;letter-spacing:.06em;color:var(--accent);order:3;margin-top:6px}
-body[data-theme="A"] .info{order:2}
-body[data-theme="A"] .wname{font-style:italic;font-size:26px}
-body[data-theme="A"] .winery{font-variant:small-caps;text-transform:none;font-size:17px;letter-spacing:.12em;color:var(--text)}
-body[data-theme="A"] .count{order:4;text-align:center;font-size:16px;font-style:italic;color:var(--muted);margin-top:4px}
-body[data-theme="A"] .count small{display:inline;font-size:16px;letter-spacing:0;text-transform:none;font-style:italic}
-body[data-theme="A"] .badge{border:0;border-top:1px solid currentColor;border-bottom:1px solid currentColor;font-variant:small-caps;text-transform:none;font-size:16px;letter-spacing:.1em;padding:1px 10px}
-
-/* =================== B  VIN NATURE =================== */
-body[data-theme="B"] header{padding-top:30px}
-body[data-theme="B"] .brand{letter-spacing:.08em;text-transform:none;font-style:italic;font-size:16px;color:var(--accent)}
-body[data-theme="B"] h1{font-weight:800;font-size:54px;letter-spacing:-.03em;text-transform:lowercase;line-height:.95}
-body[data-theme="B"] h1::after{content:".";color:var(--accent)}
-body[data-theme="B"] .stats{border:0;gap:8px;grid-template-columns:repeat(2,1fr)}
-body[data-theme="B"] .stat{border:2px solid var(--line);border-radius:18px;text-align:left;padding:12px 14px;background:var(--surface)}
-body[data-theme="B"] .stat b{font-weight:800;font-size:30px}
-body[data-theme="B"] .stat span{letter-spacing:.02em;text-transform:none;font-style:italic;font-size:14px}
-body[data-theme="B"] .stat:nth-child(1){background:#f4bcc0} body[data-theme="B"] .stat:nth-child(2){background:#c9dcb8}
-body[data-theme="B"] .stat:nth-child(3){background:#ecd98f} body[data-theme="B"] .stat:nth-child(4){background:#e7a08a}
-body[data-theme="B"] .search{border:2px solid var(--line);padding:13px 18px}
-body[data-theme="B"] .chip{border:2px solid var(--line);font-weight:600}
-body[data-theme="B"] .card{border:2px solid var(--line);padding:18px 18px 16px;margin-bottom:14px;box-shadow:4px 4px 0 var(--line)}
-body[data-theme="B"] .card:nth-child(odd){transform:rotate(-.6deg)} body[data-theme="B"] .card:nth-child(even){transform:rotate(.5deg)}
-body[data-theme="B"] .card.c-red{background:var(--red)} body[data-theme="B"] .card.c-white{background:var(--white)}
-body[data-theme="B"] .card.c-rose{background:var(--rose)} body[data-theme="B"] .card.c-spark{background:var(--spark)} body[data-theme="B"] .card.c-sweet{background:var(--sweet)}
-body[data-theme="B"] .winery{text-transform:none;letter-spacing:0;font-style:italic;font-size:15px;color:var(--text)}
-body[data-theme="B"] .wname{font-weight:800;font-size:25px;letter-spacing:-.02em;text-transform:lowercase}
-body[data-theme="B"] .meta{color:var(--text);opacity:.75}
-body[data-theme="B"] .count{width:56px;height:56px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px}
-body[data-theme="B"] .count small{font-size:9px;margin-top:1px}
-body[data-theme="B"] .badge{background:var(--surface);color:var(--text);border:2px solid var(--line);font-weight:600;letter-spacing:.04em;text-transform:none;font-size:13px;padding:3px 10px}
-body[data-theme="B"] .badge.st-over{background:#2b2a26;color:#fffaf0}
-
-/* =================== C  WEINKARTE =================== */
-body[data-theme="C"] header{text-align:center;padding-top:34px}
-body[data-theme="C"] .brand{color:var(--accent);letter-spacing:.4em}
-body[data-theme="C"] h1{font-variant:small-caps;font-size:38px;letter-spacing:.08em;font-weight:400}
-body[data-theme="C"] .sub{display:block}
-body[data-theme="C"] .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;border:0;margin-top:10px}
-body[data-theme="C"] .stat{padding:2px 0;display:flex;gap:5px;align-items:baseline;font-style:italic}
-body[data-theme="C"] .stat b{font-size:18px;font-style:normal}
-body[data-theme="C"] .stat span{text-transform:none;letter-spacing:0;font-size:16px}
-body[data-theme="C"] .search{border:0;border-bottom:1px solid var(--line);font-style:italic;text-align:center;background:transparent}
-body[data-theme="C"] .chips{justify-content:flex-start;gap:16px}
-body[data-theme="C"] .chip{border:0;padding:2px 0;font-style:italic;color:var(--muted)}
-body[data-theme="C"] .chip.on{background:none;color:var(--accent);text-decoration:underline;text-underline-offset:5px}
-body[data-theme="C"] .group{display:block;text-align:center;font-variant:small-caps;letter-spacing:.24em;font-size:19px;color:var(--accent);margin:22px 0 6px;display:flex;align-items:center;gap:12px}
-body[data-theme="C"] .group::before,body[data-theme="C"] .group::after{content:"";flex:1;border-top:1px solid var(--line)}
-body[data-theme="C"] .card{grid-template-columns:auto minmax(20px,1fr) auto;background:none;border:0;padding:10px 0;margin:0;gap:0 8px}
-body[data-theme="C"] .info{grid-column:1/4;grid-row:1}
-body[data-theme="C"] .head-line{display:inline}
-body[data-theme="C"] .winery{display:inline;text-transform:none;letter-spacing:0;font-size:17px;color:var(--text);font-variant:small-caps}
-body[data-theme="C"] .winery::after{content:", "}
-body[data-theme="C"] .wname{display:inline;font-size:18px;margin:0}
-body[data-theme="C"] .card{grid-template-columns:minmax(0,max-content) minmax(24px,1fr) auto}
-body[data-theme="C"] .info{grid-column:1;grid-row:1/3}
-body[data-theme="C"] .leader{display:block;grid-column:2;grid-row:1;align-self:start;height:1.05em;border-bottom:1.5px dotted var(--muted)}
-body[data-theme="C"] .count{grid-column:3;grid-row:1;display:flex;gap:4px;align-items:baseline;font-size:18px}
-body[data-theme="C"] .count small{display:inline;font-size:16px;letter-spacing:0;text-transform:none;font-style:italic;margin:0}
-body[data-theme="C"] .meta{font-style:italic;font-size:15px;margin-top:1px}
-body[data-theme="C"] .badge{border:0;padding:0;margin:2px 0 0;text-transform:none;letter-spacing:0;font-size:15px;font-style:italic}
-body[data-theme="C"] .badge::before{content:"◆ ";font-size:10px;vertical-align:2px}
-
-/* =================== D  GEWÖLBE =================== */
-body[data-theme="D"] header{text-align:center;margin:18px 18px 0;padding:44px 14px 18px;border:1px solid var(--line);border-bottom:0;border-radius:50% 50% 0 0/80px 80px 0 0;
-  background:radial-gradient(60% 90% at 50% 10%,rgba(224,164,74,.22),transparent 70%)}
-body[data-theme="D"] .brand{font-family:var(--head);letter-spacing:.5em;font-size:11px}
-body[data-theme="D"] h1{font-size:30px;letter-spacing:.12em;font-weight:500;margin-top:10px;text-shadow:0 0 24px rgba(224,164,74,.35)}
-body[data-theme="D"] .stats{margin-top:0;border-top:1px solid var(--line)}
-body[data-theme="D"] .stat b{font-family:var(--head);color:var(--accent);font-size:24px}
-body[data-theme="D"] .stat span{font-size:10px}
-body[data-theme="D"] .search{background:rgba(0,0,0,.25)}
-body[data-theme="D"] .chip{border-color:var(--line);font-family:var(--head);font-size:12px;letter-spacing:.12em}
-body[data-theme="D"] .chip.on{box-shadow:0 0 16px rgba(224,164,74,.45)}
-body[data-theme="D"] .card{grid-template-columns:34px minmax(0,1fr) auto;gap:0 16px;padding:14px 16px 14px 12px;background:linear-gradient(90deg,rgba(224,164,74,.07),rgba(255,255,255,.02))}
-body[data-theme="D"] .card .bottle{display:block;grid-row:1/3;align-self:center;filter:drop-shadow(0 0 8px rgba(224,164,74,.25))}
-body[data-theme="D"] .winery{font-family:var(--head);font-size:10px;letter-spacing:.22em}
-body[data-theme="D"] .wname{font-size:23px;font-weight:500}
-body[data-theme="D"] .count{font-family:var(--head);color:var(--accent);font-size:26px}
-body[data-theme="D"] .count small{font-size:9px}
-body[data-theme="D"] .badge{font-family:var(--head);font-size:9px;letter-spacing:.18em}
-body[data-theme="D"] .badge.st-ready{box-shadow:0 0 10px rgba(224,164,74,.35)}
-
 /* ---------- Navigation & Plus ---------- */
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{padding:15px 0;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg);border-top:3px double var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{padding:13px 0;font-family:var(--head);font-size:19px;font-variant:small-caps;letter-spacing:.1em;color:var(--muted)}
 nav button.on{color:var(--accent)}
-body[data-theme="A"] nav button,body[data-theme="C"] nav button{font-variant:small-caps;text-transform:none;font-size:18px;letter-spacing:.1em}
-body[data-theme="B"] nav button{text-transform:lowercase;letter-spacing:0;font-size:17px;font-weight:600}
-body[data-theme="D"] nav button{font-family:var(--head);font-size:11px}
-.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:30px;line-height:58px;text-align:center;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-body[data-theme="A"] .fab{box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--accent),0 6px 20px rgba(0,0,0,.2);font-family:var(--head)}
-body[data-theme="B"] .fab{border:2px solid var(--line);box-shadow:4px 4px 0 var(--line);font-weight:800}
-body[data-theme="C"] .fab{border-radius:0;width:auto;padding:0 18px;font-size:18px;height:46px;line-height:46px;font-style:italic}
-body[data-theme="C"] .fab::after{content:" Wein eintragen"}
-body[data-theme="D"] .fab{box-shadow:0 0 28px rgba(224,164,74,.55)}
+.fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));height:46px;padding:0 20px;background:var(--accent);color:var(--accent-ink);font-style:italic;font-size:18px;z-index:6;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accent),0 8px 22px rgba(58,15,24,.25)}
 
 /* ---------- Overlays ---------- */
-.sheet{position:fixed;inset:0;background:var(--bg);background-image:var(--bg2);z-index:10;overflow-y:auto;display:none;padding-bottom:40px}
+.sheet{position:fixed;inset:0;background:var(--bg);background-image:var(--paper);z-index:10;overflow-y:auto;display:none;padding-bottom:50px}
 .sheet.open{display:block}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
-.sheet-head button{color:var(--muted)}
-.sheet-head .title{font-size:12px;letter-spacing:.24em;text-transform:uppercase}
-.detail{padding:26px 18px}
-.detail .winery{font-size:13px}
-.detail .wname{font-size:34px;line-height:1.08;margin:6px 0}
-body[data-theme="A"] .detail,body[data-theme="C"] .detail{text-align:center}
-body[data-theme="A"] .detail .wname{font-style:italic}
-body[data-theme="B"] .detail .wname{font-weight:800;text-transform:lowercase;letter-spacing:-.02em}
-body[data-theme="D"] .detail .wname{font-weight:500}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:3px double var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+.sheet-head button{color:var(--muted);font-style:italic}
+.sheet-head .save{color:var(--accent);font-style:normal;font-weight:600}
+.sheet-head .title{font-family:var(--head);font-size:19px;font-variant:small-caps;letter-spacing:.14em}
+.detail{padding:26px 18px;text-align:center}
+.detail .winery{display:block;font-size:17px}
+.detail .winery::after{content:""}
+.detail .wname{display:block;font-size:34px;font-style:italic;font-weight:500;line-height:1.1;margin:4px 0}
+.vint{font-family:var(--head);font-size:30px;font-weight:600;letter-spacing:.06em;color:var(--accent);margin-top:4px}
 .facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:20px;text-align:left}
-.fact{padding:12px 0;border-bottom:1px solid var(--line)}
+.fact{padding:11px 0;border-bottom:1px solid var(--line)}
 .fact:nth-child(odd){padding-right:12px}
-.fact span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-.window{margin-top:24px;text-align:left}
-.window .label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.track{position:relative;height:8px;background:var(--line);border-radius:var(--r)}
-.track .fill{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:var(--r)}
-.track .now{position:absolute;top:-6px;width:2px;height:20px;background:var(--text)}
-.track-legend{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:8px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
-.btn{padding:14px;border:1px solid var(--line);border-radius:var(--r);letter-spacing:.08em;text-align:center;background:var(--surface)}
+.lbl{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.window{margin-top:22px;text-align:left}
+.track{position:relative;height:6px;background:var(--line);margin-top:8px}
+.track .fill{position:absolute;top:0;bottom:0;background:var(--accent)}
+.track .now{position:absolute;top:-6px;width:2px;height:18px;background:var(--text)}
+.track-legend{display:flex;justify-content:space-between;font-size:14px;font-style:italic;color:var(--muted);margin-top:7px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.btn{padding:13px;border:1px solid var(--line);background:var(--surface);text-align:center;font-variant:small-caps;letter-spacing:.08em;font-size:18px}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);grid-column:1/3}
 .btn.danger{color:#a3242f}
-.notes{margin-top:28px;text-align:left}
-.notes h3,.section h3{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:8px}
-.note{border-top:1px solid var(--line);padding:12px 0}
-.note .d{font-size:14px;color:var(--muted)}
-.note .r{color:var(--accent);letter-spacing:2px}
+.h3{font-family:var(--head);font-size:21px;font-variant:small-caps;letter-spacing:.16em;color:var(--accent);display:flex;align-items:center;gap:10px;margin:28px 0 10px}
+.h3::before,.h3::after{content:"";flex:1;border-top:1px solid var(--line)}
 
+/* ---------- Verkostungsnotiz in Detail & Verlauf ---------- */
+.tnote{text-align:left;border-top:1px solid var(--line);padding:16px 0}
+.tnote .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tnote .d{font-style:italic;color:var(--muted);font-size:15px}
+.tnote .big{font-family:var(--head);font-size:34px;font-weight:600;color:var(--accent);line-height:1}
+.tnote .big small{font-size:15px;font-family:var(--body);font-style:italic;font-weight:400;color:var(--muted)}
+.tnote .q{font-variant:small-caps;letter-spacing:.08em}
+.tnote .sum{line-height:1.5;margin-top:8px}
+.tnote .own{font-style:italic;margin-top:8px;line-height:1.45}
+.tnote .flex{display:flex;gap:12px;align-items:center;margin-top:10px}
+.atags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.atag{font-size:14px;padding:1px 8px;border:1px solid;font-style:italic}
+.stars{color:var(--accent);letter-spacing:2px}
+
+/* ---------- Formulare ---------- */
 form{padding:18px}
 .field{margin-bottom:14px}
-.field label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.field input,.field select,.field textarea{width:100%;padding:11px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);outline:none}
-body[data-theme="D"] .field input,body[data-theme="D"] .field select,body[data-theme="D"] .field textarea{background:rgba(0,0,0,.3)}
-body[data-theme="D"] select option{background:#1d1710}
+.field label{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;background:var(--surface);border:1px solid var(--line);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 
+/* ---------- Verkostung ---------- */
+.mode{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--accent);margin-bottom:6px}
+.mode button{padding:9px;font-variant:small-caps;letter-spacing:.08em;font-size:18px;color:var(--accent)}
+.mode button.on{background:var(--accent);color:var(--accent-ink)}
+.seg-row{margin-bottom:13px}
+.seg-label{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{padding:6px 10px;border:1px solid var(--line);background:var(--surface);font-size:15px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.wheel{display:block;width:100%;max-width:420px;margin:0 auto;touch-action:manipulation}
+.wheel path{cursor:pointer;stroke:var(--bg);stroke-width:1.2}
+.wheel text{pointer-events:none;font-family:var(--body)}
+.gtabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:none}
+.gtabs::-webkit-scrollbar{display:none}
+.gtabs button{flex:none;padding:5px 10px;border:1px solid var(--line);font-size:14px;font-style:italic;white-space:nowrap}
+.gtabs button.on{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+.achips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.achips button{padding:6px 11px;border:1px solid var(--line);background:var(--surface);font-size:15px}
+.achips button.on{color:#fff}
+.picked{font-style:italic;color:var(--muted);margin-top:8px;line-height:1.5}
+.radar{display:block;margin:4px auto 0}
+.score{border:1px solid var(--line);background:var(--surface);padding:14px}
+.score .total{text-align:center;font-family:var(--head);font-size:58px;font-weight:600;color:var(--accent);line-height:1}
+.score .total small{display:block;font-size:15px;font-family:var(--body);font-style:italic;font-weight:400;color:var(--muted);margin-top:4px}
+.srow{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:12px}
+.srow .v{font-family:var(--head);font-weight:600;font-size:19px}
+.srow input{grid-column:1/3;width:100%;accent-color:var(--accent)}
+.srow .man{font-size:12px;font-style:italic;color:var(--gold);margin-left:6px}
+.reset{display:block;margin:12px auto 0;font-style:italic;color:var(--muted);text-decoration:underline}
+.check{display:flex;gap:10px;align-items:center;margin:14px 0 4px;font-style:italic}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.starpick{display:flex;gap:8px;justify-content:center}
+.starpick button{font-size:34px;color:var(--line)}
+.starpick button.on{color:var(--accent)}
+
 .page{display:none}
 .page.on{display:block}
-.section{padding:20px 18px;border-bottom:1px solid var(--line)}
+.section{padding:18px;border-bottom:1px solid var(--line)}
 .section p{color:var(--muted);margin-bottom:12px;line-height:1.45}
 .section .btn{display:block;width:100%;margin-bottom:8px}
-.stars{display:flex;gap:6px}
-.stars button{font-size:30px;color:var(--line)}
-.stars button.on{color:var(--accent)}
-.toast{position:fixed;left:18px;right:18px;bottom:calc(90px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:12px 14px;border-radius:var(--r);z-index:20;display:none}
-.hist{padding:14px 0;border-bottom:1px solid var(--line)}
+.toast{position:fixed;left:18px;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:12px 14px;z-index:20;display:none;font-style:italic}
 </style>
 </head>
-<body data-theme="A">
-
-<div class="switcher">
-  Entwurf
-  <button data-t="A">A</button><button data-t="B">B</button><button data-t="C">C</button><button data-t="D">D</button>
-  <span class="name" id="themeName"></span>
-</div>
+<body>
 
 <!-- ===== Seite: Keller ===== -->
 <main class="page on" id="pageCellar">
@@ -270,46 +175,53 @@ body[data-theme="D"] select option{background:#1d1710}
     <h1>Mein Weinkeller</h1>
     <div class="sub" id="sub"></div>
   </header>
+  <hr class="rule">
   <div class="stats">
-    <div class="stat"><b id="sBottles">0</b><span>Flaschen</span></div>
-    <div class="stat"><b id="sWines">0</b><span>Weine</span></div>
-    <div class="stat"><b id="sValue">0</b><span>Euro Wert</span></div>
-    <div class="stat"><b id="sReady">0</b><span>trinkreif</span></div>
+    <span><b id="sBottles">0</b>Flaschen</span>
+    <span><b id="sWines">0</b>Weine</span>
+    <span><b id="sValue">0</b>Euro Wert</span>
+    <span><b id="sReady">0</b>trinkreif</span>
   </div>
   <div class="tools"><input class="search" id="search" type="search" placeholder="Weingut, Rebsorte, Region suchen"></div>
   <div class="chips" id="chips"></div>
   <div class="list" id="list"></div>
 </main>
 
-<!-- ===== Seite: Verlauf ===== -->
+<!-- ===== Seite: Verkostungen ===== -->
 <main class="page" id="pageHistory">
-  <header><div class="brand">Kellerbuch</div><h1>Getrunken</h1></header>
-  <div class="list" id="history" style="margin-top:16px"></div>
+  <header><div class="brand">Kellerbuch</div><h1>Verkostungen</h1></header>
+  <hr class="rule">
+  <div class="list" id="history" style="margin-top:6px"></div>
 </main>
 
 <!-- ===== Seite: Mehr ===== -->
 <main class="page" id="pageSettings">
   <header><div class="brand">Kellerbuch</div><h1>Mehr</h1></header>
-  <div class="section" style="margin-top:12px">
-    <h3>Sicherung</h3>
+  <hr class="rule">
+  <div class="section">
+    <div class="lbl">Sicherung</div>
     <p>Die Daten liegen nur auf diesem Gerät. Bitte regelmäßig exportieren, damit beim Handywechsel oder Löschen des Browsers nichts verloren geht.</p>
     <button class="btn" id="btnExport">Daten exportieren</button>
     <button class="btn" id="btnImport">Daten importieren</button>
     <input type="file" id="fileImport" accept="application/json" hidden>
   </div>
   <div class="section">
-    <h3>Beispieldaten</h3>
+    <div class="lbl">Bewertungssystem</div>
+    <p>Die ausführliche Verkostung folgt dem systematischen Ansatz der Weinausbildung: Aussehen, Nase, Gaumen, Fazit. Daraus schlägt die App einen Wert auf der 100-Punkte-Skala vor: 50 Grundpunkte, bis 5 für das Aussehen, bis 15 für die Nase, bis 20 für den Gaumen und bis 10 für Gesamteindruck und Potenzial. Jeder Teilwert lässt sich von Hand anpassen.</p>
+  </div>
+  <div class="section">
+    <div class="lbl">Beispieldaten</div>
     <p>Die Beispielweine sind echte Weine. Preise und Trinkfenster sind grob geschätzt und nur zur Ansicht gedacht.</p>
     <button class="btn" id="btnSample">Beispielweine neu laden</button>
     <button class="btn danger" id="btnClear">Keller leeren</button>
   </div>
 </main>
 
-<button class="fab" id="fab" aria-label="Wein hinzufügen">+</button>
+<button class="fab" id="fab" aria-label="Wein eintragen">+ Wein eintragen</button>
 
 <nav>
   <button class="on" data-page="pageCellar">Keller</button>
-  <button data-page="pageHistory">Verlauf</button>
+  <button data-page="pageHistory">Verkostungen</button>
   <button data-page="pageSettings">Mehr</button>
 </nav>
 
@@ -319,9 +231,9 @@ body[data-theme="D"] select option{background:#1d1710}
   <div class="detail" id="detail"></div>
 </section>
 
-<!-- ===== Formular ===== -->
+<!-- ===== Formular Wein ===== -->
 <section class="sheet" id="sheetForm">
-  <div class="sheet-head"><button data-close>Abbrechen</button><span class="title" id="formTitle">Neuer Wein</span><button id="btnSave" style="color:var(--accent)">Speichern</button></div>
+  <div class="sheet-head"><button data-close>Abbrechen</button><span class="title" id="formTitle">Neuer Wein</span><button class="save" id="btnSave">Speichern</button></div>
   <form id="form" autocomplete="off">
     <div class="field"><label>Weingut</label><input name="winery" required></div>
     <div class="field"><label>Wein / Lage</label><input name="name" required></div>
@@ -353,14 +265,20 @@ body[data-theme="D"] select option{background:#1d1710}
   </form>
 </section>
 
-<!-- ===== Flasche öffnen ===== -->
-<section class="sheet" id="sheetOpen">
-  <div class="sheet-head"><button data-close>Abbrechen</button><span class="title">Flasche öffnen</span><button id="btnOpenSave" style="color:var(--accent)">Fertig</button></div>
-  <form id="openForm">
-    <p id="openWine" style="font-family:var(--head);font-size:26px;margin-bottom:18px"></p>
-    <div class="field"><label>Bewertung</label><div class="stars" id="stars"></div></div>
-    <div class="field"><label>Anlass</label><input name="occasion" placeholder="z. B. Abendessen mit Freunden"></div>
-    <div class="field"><label>Verkostungsnotiz</label><textarea name="text" rows="5" placeholder="Nase, Gaumen, Abgang, passt zu …"></textarea></div>
+<!-- ===== Verkostung ===== -->
+<section class="sheet" id="sheetTaste">
+  <div class="sheet-head"><button data-close>Abbrechen</button><span class="title">Verkostung</span><button class="save" id="btnTasteSave">Fertig</button></div>
+  <form id="tasteForm" onsubmit="return false">
+    <div style="text-align:center;margin-bottom:16px">
+      <div class="winery" id="tWinery" style="display:block"></div>
+      <div id="tName" style="font-family:var(--head);font-size:26px;font-style:italic;line-height:1.15"></div>
+    </div>
+    <div class="mode" id="mode"><button type="button" data-m="full" class="on">Verkostung</button><button type="button" data-m="quick">Schnellnotiz</button></div>
+    <div id="tasteBody"></div>
+    <div class="h3">Notiz</div>
+    <div class="field"><label>Anlass</label><input id="tOccasion" placeholder="z. B. Abendessen mit Freunden"></div>
+    <div class="field"><label>Eigene Worte</label><textarea id="tText" rows="4" placeholder="Was bleibt hängen, wozu passt er, mit wem trinkst du ihn wieder?"></textarea></div>
+    <label class="check"><input type="checkbox" id="tDeduct" checked> Eine Flasche aus dem Bestand abziehen</label>
   </form>
 </section>
 
@@ -369,12 +287,48 @@ body[data-theme="D"] select option{background:#1d1710}
 <script>
 const KEY = 'kellerbuch.v1';
 const YEAR = new Date().getFullYear();
-const THEMES = {A:'Château: Etikett-Klassik', B:'Vin Nature: Naturwein', C:'Weinkarte: Restaurant', D:'Gewölbe: Kerzenlicht'};
 const COLORS = {red:'Rot', white:'Weiß', rose:'Rosé', spark:'Schaumwein', sweet:'Süßwein'};
 const GROUPS = [['spark','Schaumwein'],['white','Weißwein'],['rose','Roséwein'],['red','Rotwein'],['sweet','Süßwein']];
-const FILTERS = [['all','Alle'],['ready','Trinkreif'],['soon','Bald austrinken'],['keep','Lagern'],['over','Überfällig'],['red','Rot'],['white','Weiß'],['spark','Schaumwein']];
-// Flüssigkeitsfarbe in der Flasche (Entwurf D)
-const LIQUID = {red:'#6e0f1f', white:'#d9b94a', rose:'#d98290', spark:'#ead98c', sweet:'#c8832a'};
+const FILTERS = [['all','Alle'],['ready','Trinkreif'],['soon','Bald austrinken'],['keep','Lagern'],['over','Überfällig'],['tasted','Verkostet']];
+
+/* ---------- Sensorik: Skalen nach dem systematischen Verkostungsansatz ---------- */
+const FIVE = ['niedrig','mittel−','mittel','mittel+','hoch'];
+const S = {
+  clarity:{l:'Klarheit', o:['klar','trüb']},
+  appInt:{l:'Farbintensität', o:['blass','mittel','tief']},
+  colWhite:{l:'Farbe', o:['grünlich','zitronengelb','goldgelb','bernstein']},
+  colRose:{l:'Farbe', o:['rosa','lachs','orange']},
+  colRed:{l:'Farbe', o:['purpur','rubin','granat','ziegelrot']},
+  noseCond:{l:'Zustand', o:['sauber','fehlerhaft']},
+  noseInt:{l:'Intensität', o:['schwach','mittel−','mittel','mittel+','ausgeprägt']},
+  dev:{l:'Entwicklung', o:['jugendlich','in Entwicklung','voll entwickelt','über dem Höhepunkt']},
+  sweet:{l:'Süße', o:['trocken','halbtrocken','lieblich','süß','edelsüß']},
+  acid:{l:'Säure', o:FIVE},
+  tannin:{l:'Tannin', o:FIVE},
+  alc:{l:'Alkohol', o:['niedrig','mittel','hoch']},
+  body:{l:'Körper', o:['leicht','mittel−','mittel','mittel+','voll']},
+  mousse:{l:'Mousseux', o:['zart','cremig','kräftig']},
+  palInt:{l:'Aromaintensität', o:['schwach','mittel−','mittel','mittel+','ausgeprägt']},
+  finish:{l:'Abgang', o:['kurz','mittel−','mittel','mittel+','lang']},
+  balance:{l:'Balance', o:['unausgewogen','etwas unruhig','stimmig','harmonisch','vollendet']},
+  quality:{l:'Qualität', o:['mangelhaft','akzeptabel','gut','sehr gut','hervorragend']},
+  ready:{l:'Trinkreife', o:['zu jung','trinken oder lagern','jetzt trinken','über dem Höhepunkt']},
+};
+
+/* ---------- Aromarad: zehn Gruppen, innen Gruppe, außen Einzelaroma ---------- */
+const WHEEL = [
+  {g:'Zitrus & Kernobst', s:'Zitrus', c:'#d9c45a', a:['Zitrone','Limette','Grapefruit','Grüner Apfel','Reifer Apfel','Birne','Quitte']},
+  {g:'Steinobst & Tropisch', s:'Steinobst', c:'#e39b45', a:['Pfirsich','Aprikose','Ananas','Mango','Maracuja','Melone','Litschi']},
+  {g:'Rote Frucht', s:'Rote Frucht', c:'#c43f4e', a:['Erdbeere','Himbeere','Joh.beere rot','Sauerkirsche','Preiselbeere','Granatapfel']},
+  {g:'Dunkle Frucht', s:'Dunkel', c:'#5c1d3b', a:['Cassis','Brombeere','Schwarzkirsche','Pflaume','Heidelbeere','Holunder']},
+  {g:'Blüten', s:'Blüten', c:'#b58ab5', a:['Holunderblüte','Akazie','Rose','Veilchen','Lindenblüte','Orangenblüte']},
+  {g:'Kräuter & Grün', s:'Kräuter', c:'#7b985a', a:['Gras','Heu','Minze','Eukalyptus','Grüne Paprika','Thymian']},
+  {g:'Würze', s:'Würze', c:'#a3522f', a:['Pfeffer','Nelke','Zimt','Lakritz','Anis','Muskat']},
+  {g:'Holz & Röstung', s:'Holz', c:'#80603f', a:['Vanille','Eiche','Zeder','Rauch','Toast','Kaffee','Schokolade']},
+  {g:'Reife & Hefe', s:'Reife', c:'#c7a26b', a:['Brioche','Butter','Nüsse','Honig','Trockenobst','Leder','Tabak','Pilze']},
+  {g:'Erde & Mineralik', s:'Erde', c:'#6e6c66', a:['Feuerstein','Nasser Stein','Kreide','Petrol','Waldboden','Trüffel']},
+];
+const AROMA_COLOR = {}; WHEEL.forEach(g=>g.a.forEach(a=>AROMA_COLOR[a]=g.c));
 
 // Beispielweine: echte Weine, Preise und Trinkfenster grob geschätzt
 const SAMPLE = [
@@ -392,18 +346,23 @@ const SAMPLE = [
 ];
 
 let db = load();
-let filter = 'all', query = '', currentId = null, editingId = null, rating = 0;
+let filter = 'all', query = '', currentId = null, editingId = null;
+// Verkostungszustand
+let tst = {}, aromas = new Set(), activeGroup = 0, manual = {}, pts = {}, tMode = 'full', quickStars = 0;
 
 function uid(){ return Math.random().toString(36).slice(2,10) }
 function load(){
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.wines) return d; } catch(e){}
-  return seed('A');
+  return seed();
 }
-function seed(theme){ return { wines: SAMPLE.map(w=>({id:uid(), note:'', ...w})), history: [], theme: theme || 'A' } }
+function seed(){ return { wines: SAMPLE.map(w=>({id:uid(), note:'', ...w})), history: [] } }
 function save(){ localStorage.setItem(KEY, JSON.stringify(db)) }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
 function eur(n){ return Math.round(n).toLocaleString('de-DE') }
-function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2200) }
+function dateDe(iso){ return new Date(iso).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}) }
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2400) }
+function hasTannin(c){ return c==='red' || c==='rose' }
+function lastTasting(id){ return db.history.filter(h=>h.wineId===id && h.tasting).slice(-1)[0] }
 
 function status(w){
   if (!w.from && !w.to) return null;
@@ -413,38 +372,21 @@ function status(w){
   return ['ready','Trinkreif'];
 }
 
-function bottleSvg(color){
-  const glass = color==='red' ? '#1f2a1c' : color==='spark' ? '#24301f' : '#3c4a2e';
-  return `<svg width="34" height="96" viewBox="0 0 34 96" aria-hidden="true">
-    <path d="M13 2h8v22c0 6 9 10 9 22v44c0 2-2 4-4 4H8c-2 0-4-2-4-4V46c0-12 9-16 9-22z" fill="${glass}" stroke="rgba(224,164,74,.55)" stroke-width="1"/>
-    <path d="M5 52h24v38c0 1.5-1.5 3-3 3H8c-1.5 0-3-1.5-3-3z" fill="${LIQUID[color]||LIQUID.red}" opacity=".85"/>
-    <rect x="7" y="58" width="20" height="18" fill="#efe3cc" opacity=".9"/>
-    <rect x="12.5" y="1" width="9" height="9" fill="${color==='spark'?'#d9c27a':'#5a1420'}"/>
-    <path d="M9 30c2-3 4-4 4-4" stroke="rgba(255,255,255,.35)" stroke-width="1.5" fill="none"/>
-  </svg>`;
-}
-
+/* =================== Weinkarte =================== */
 function cardHtml(w){
   const s = status(w);
   const loc = [w.rack&&'Regal '+w.rack, w.row&&'Reihe '+w.row].filter(Boolean).join(' · ');
-  const theme = db.theme;
-  const meta = theme==='C'
-    ? [w.vintage||'ohne Jahrgang', w.region, loc].filter(Boolean).join(' · ')
-    : theme==='A'
-      ? [w.region, w.country, loc].filter(Boolean).join(' · ')
-      : [w.vintage||'ohne Jahrgang', w.region, loc].filter(Boolean).join(' · ');
-  return `<div class="card c-${w.color}" role="button" tabindex="0" data-id="${w.id}">
-    <span class="bottle">${theme==='D'?bottleSvg(w.color):''}</span>
-    <span class="seal" style="background:var(--${w.color})"></span>
+  const meta = [w.vintage||'ohne Jahrgang', w.region, loc].filter(Boolean).join(' · ');
+  const lt = lastTasting(w.id);
+  return `<div class="card" role="button" tabindex="0" data-id="${w.id}">
     <div class="info">
-      <div class="winery">${esc(w.winery)}</div>
-      <div class="wname">${esc(w.name)}</div>
+      <div class="winery">${esc(w.winery)}</div><div class="wname">${esc(w.name)}</div>
       <div class="meta">${esc(meta)}</div>
       ${s?`<span class="badge st-${s[0]}">${s[1]}</span>`:''}
     </div>
     <span class="leader"></span>
-    <div class="vint">${w.vintage||'N.V.'}</div>
-    <div class="count">${w.qty}<small>${theme==='A'||theme==='C' ? (w.qty===1?' Flasche':' Flaschen') : 'Fl.'}</small></div>
+    <div class="count">${w.qty} <small>${w.qty===1?'Flasche':'Flaschen'}</small></div>
+    ${lt?`<div class="pts">${lt.tasting.points.total} Punkte</div>`:''}
   </div>`;
 }
 
@@ -454,43 +396,192 @@ function render(){
   document.getElementById('sWines').textContent = inStock.length;
   document.getElementById('sValue').textContent = eur(inStock.reduce((a,w)=>a+(+w.price||0)*w.qty,0));
   document.getElementById('sReady').textContent = inStock.filter(w=>{const s=status(w);return s&&s[0]!=='keep'}).reduce((a,w)=>a+ +w.qty,0);
-  document.getElementById('sub').textContent = db.theme==='C'
-    ? 'Stand ' + new Date().toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})
-    : 'Cave privée, Jahrgang ' + YEAR;
-
+  document.getElementById('sub').textContent = 'Stand ' + dateDe(new Date().toISOString());
   document.getElementById('chips').innerHTML = FILTERS.map(([k,l])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${l}</button>`).join('');
 
   const q = query.toLowerCase();
-  const order = {over:0, soon:1, ready:2, keep:3};
   const list = inStock.filter(w=>{
     const s = status(w);
     if (['ready','soon','keep','over'].includes(filter) && (!s || s[0]!==filter)) return false;
-    if (['red','white','spark'].includes(filter) && w.color!==filter) return false;
+    if (filter==='tasted' && !lastTasting(w.id)) return false;
     if (q && ![w.winery,w.name,w.grape,w.region,w.country,w.vintage].join(' ').toLowerCase().includes(q)) return false;
     return true;
-  }).sort((a,b)=>(order[(status(a)||['keep'])[0]]-order[(status(b)||['keep'])[0]]) || a.winery.localeCompare(b.winery));
+  });
+  document.getElementById('list').innerHTML = list.length ? GROUPS.map(([k,l])=>{
+    const g = list.filter(w=>w.color===k).sort((a,b)=>a.winery.localeCompare(b.winery));
+    return g.length ? `<div class="group">${l}</div>` + g.map(cardHtml).join('') : '';
+  }).join('') : `<div class="empty">Keine Flaschen gefunden.</div>`;
 
-  let html;
-  if (!list.length) html = `<div class="empty">Keine Flaschen gefunden.</div>`;
-  else if (db.theme==='C') {
-    // Weinkarte: nach Farbe gruppiert, innerhalb alphabetisch nach Weingut
-    html = GROUPS.map(([k,l])=>{
-      const g = list.filter(w=>w.color===k).sort((a,b)=>a.winery.localeCompare(b.winery));
-      return g.length ? `<div class="group">${l}</div>` + g.map(cardHtml).join('') : '';
-    }).join('');
-  }
-  else html = list.map(cardHtml).join('');
-  document.getElementById('list').innerHTML = html;
-
-  document.getElementById('history').innerHTML = db.history.length ? db.history.slice().reverse().map(h=>`
-    <div class="hist">
-      <div class="note d" style="border:0;padding:0;color:var(--muted)">${new Date(h.date).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}${h.occasion?' · '+esc(h.occasion):''}</div>
-      <div style="font-family:var(--head);font-size:21px;margin:3px 0">${esc(h.label)}</div>
-      ${h.rating?`<div style="color:var(--accent);letter-spacing:2px">${'★'.repeat(h.rating)}${'☆'.repeat(5-h.rating)}</div>`:''}
-      ${h.text?`<div style="margin-top:4px;line-height:1.45">${esc(h.text)}</div>`:''}
-    </div>`).join('') : `<div class="empty">Noch keine Flasche geöffnet.</div>`;
+  document.getElementById('history').innerHTML = db.history.length
+    ? db.history.slice().reverse().map(h=>noteHtml(h,true)).join('')
+    : `<div class="empty">Noch keine Verkostung.<br>Öffne eine Flasche im Keller, um zu beginnen.</div>`;
 }
 
+/* =================== Notizdarstellung =================== */
+function noteHtml(h, withLabel){
+  const t = h.tasting;
+  const w = db.wines.find(x=>x.id===h.wineId);
+  const head = `<div class="d">${dateDe(h.date)}${h.occasion?' · '+esc(h.occasion):''}</div>
+    ${withLabel?`<div style="font-family:var(--head);font-size:21px;font-weight:600;margin:2px 0">${esc(h.label)}</div>`:''}`;
+  if (!t) return `<div class="tnote">${head}
+      ${h.rating?`<div class="stars">${'★'.repeat(h.rating)}${'☆'.repeat(5-h.rating)}</div>`:''}
+      ${h.text?`<div class="own">${esc(h.text)}</div>`:''}</div>`;
+  return `<div class="tnote">
+    <div class="top"><div>${head}${t.quality!=null?`<div class="q">${S.quality.o[t.quality]}</div>`:''}</div>
+      <div class="big">${t.points.total}<small> P.</small></div></div>
+    <div class="flex">${radarSvg(t, w?w.color:'red', 120, false)}
+      <div class="atags">${(t.aromas||[]).map(a=>`<span class="atag" style="color:${AROMA_COLOR[a]||'var(--muted)'}">${esc(a)}</span>`).join('')}</div></div>
+    <div class="sum">${esc(summary(t, w?w.color:'red'))}</div>
+    ${h.text?`<div class="own">„${esc(h.text)}“</div>`:''}
+  </div>`;
+}
+
+function summary(t, color){
+  const v = (k)=> t[k]!=null ? S[k].o[t[k]] : null;
+  const colKey = color==='red' ? 'colRed' : color==='rose' ? 'colRose' : 'colWhite';
+  const out = [];
+  const app = [v('clarity'), [v('appInt'), v(colKey)].filter(Boolean).join(' ')].filter(Boolean);
+  if (app.length) out.push('Auge: ' + app.join(', ') + '.');
+  const nose = [v('noseCond'), v('noseInt') && 'Intensität '+v('noseInt'), v('dev')].filter(Boolean);
+  if (nose.length || (t.aromas||[]).length) out.push('Nase: ' + nose.join(', ') + ((t.aromas||[]).length ? (nose.length?'; ':'') + t.aromas.join(', ') : '') + '.');
+  const pal = [v('sweet'), v('acid')&&'Säure '+v('acid'), hasTannin(color)&&v('tannin')&&'Tannin '+v('tannin'), v('alc')&&'Alkohol '+v('alc'),
+    v('body')&&'Körper '+v('body'), color==='spark'&&v('mousse')&&'Mousseux '+v('mousse'), v('palInt')&&'Aromatik '+v('palInt'), v('finish')&&'Abgang '+v('finish'), v('balance')].filter(Boolean);
+  if (pal.length) out.push('Gaumen: ' + pal.join(', ') + '.');
+  const fz = [v('quality'), v('ready')].filter(Boolean);
+  if (fz.length) out.push('Fazit: ' + fz.join(', ') + '.');
+  return out.join(' ');
+}
+
+/* =================== Netzdiagramm Gaumen =================== */
+function radarAxes(color){
+  const ax = [['sweet','Süße'],['acid','Säure']];
+  if (hasTannin(color)) ax.push(['tannin','Tannin']);
+  ax.push(['alc','Alkohol'],['body','Körper'],['palInt','Aromatik'],['finish','Abgang']);
+  return ax;
+}
+function radarVal(t,k){ if (t[k]==null) return 0; return k==='alc' ? t[k]*2+1 : t[k]+1 }
+function radarSvg(t, color, size, labels){
+  const ax = radarAxes(color), n = ax.length, c = size/2, r = size/2 - (labels?34:6);
+  const pt = (i, v)=>{ const a = -Math.PI/2 + i*2*Math.PI/n; return [c + Math.cos(a)*r*v/5, c + Math.sin(a)*r*v/5] };
+  let g = '';
+  for (let k=1;k<=5;k++) g += `<polygon points="${ax.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="#cdbb9e" stroke-width="${k===5?1:.6}"/>`;
+  ax.forEach((_,i)=>{ const [x,y]=pt(i,5); g += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="#cdbb9e" stroke-width=".6"/>` });
+  const poly = ax.map(([k],i)=>pt(i,radarVal(t,k)).join(',')).join(' ');
+  g += `<polygon points="${poly}" fill="rgba(122,27,43,.28)" stroke="#7a1b2b" stroke-width="1.6" stroke-linejoin="round"/>`;
+  if (labels) ax.forEach(([,l],i)=>{ const [x,y]=pt(i,6.15); g += `<text x="${x}" y="${y}" font-size="12" font-style="italic" fill="#86695a" text-anchor="middle" dominant-baseline="middle">${l}</text>` });
+  return `<svg class="radar" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${g}</svg>`;
+}
+
+/* =================== Aromarad =================== */
+function arcPath(cx,cy,r0,r1,a0,a1){
+  const p=(r,a)=>[cx+r*Math.sin(a), cy-r*Math.cos(a)];
+  const large = a1-a0 > Math.PI ? 1 : 0;
+  const [x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);
+  return `M${x0},${y0} A${r1},${r1} 0 ${large} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${large} 0 ${x3},${y3}Z`;
+}
+function lum(hex){ const n=parseInt(hex.slice(1),16); return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255 }
+function wheelSvg(){
+  const S0=400, c=S0/2, total = WHEEL.reduce((a,g)=>a+g.a.length,0);
+  const step = 2*Math.PI/total; let a = 0, out = '';
+  const label = (txt, r, ang, size, fill, weight)=>{
+    let deg = ang*180/Math.PI - 90, anchor = 'middle';
+    const flip = ang > Math.PI;
+    if (flip) deg += 180;
+    const x = c + r*Math.sin(ang), y = c - r*Math.cos(ang);
+    return `<text x="${x}" y="${y}" transform="rotate(${deg} ${x} ${y})" font-size="${size}" fill="${fill}" font-weight="${weight||400}" text-anchor="${anchor}" dominant-baseline="middle">${txt}</text>`;
+  };
+  WHEEL.forEach((g,gi)=>{
+    const a0 = a, a1 = a + g.a.length*step;
+    const on = g.a.some(x=>aromas.has(x));
+    out += `<path data-g="${gi}" d="${arcPath(c,c,44,104,a0,a1)}" fill="${g.c}" opacity="${on||gi===activeGroup?1:.72}"/>`;
+    out += label(g.s, 74, (a0+a1)/2, 11.5, lum(g.c)>.55?'#3a0f18':'#fff', 600);
+    g.a.forEach((ar,i)=>{
+      const b0 = a + i*step, b1 = b0 + step, sel = aromas.has(ar);
+      out += `<path data-a="${esc(ar)}" d="${arcPath(c,c,106,196,b0,b1)}" fill="${g.c}" opacity="${sel?1:.22}"/>`;
+      out += label(esc(ar), 151, (b0+b1)/2, 10.5, sel ? (lum(g.c)>.55?'#3a0f18':'#fff') : '#3a0f18', sel?600:400);
+    });
+    a = a1;
+  });
+  out += `<circle cx="${c}" cy="${c}" r="42" fill="#f8f3e9" stroke="#cdbb9e"/>`;
+  out += `<text x="${c}" y="${c-6}" text-anchor="middle" font-size="22" font-weight="600" fill="#7a1b2b" font-family="Cormorant Garamond,serif">${aromas.size}</text>`;
+  out += `<text x="${c}" y="${c+13}" text-anchor="middle" font-size="10" font-style="italic" fill="#86695a">Aromen</text>`;
+  return `<svg class="wheel" viewBox="0 0 ${S0} ${S0}">${out}</svg>`;
+}
+function renderWheel(){
+  const g = WHEEL[activeGroup];
+  document.getElementById('wheelBox').innerHTML = wheelSvg() +
+    `<div class="gtabs">${WHEEL.map((x,i)=>`<button type="button" data-g="${i}" class="${i===activeGroup?'on':''}" style="border-left:6px solid ${x.c}">${x.g}</button>`).join('')}</div>
+     <div class="achips">${g.a.map(a=>`<button type="button" data-a="${esc(a)}" class="${aromas.has(a)?'on':''}" style="${aromas.has(a)?`background:${g.c};border-color:${g.c};color:${lum(g.c)>.55?'#3a0f18':'#fff'}`:''}">${esc(a)}</button>`).join('')}</div>
+     <div class="picked">${aromas.size?'Gewählt: '+[...aromas].join(', '):'Tippe im Rad oder unten auf die Aromen, die du wahrnimmst.'}</div>`;
+}
+
+/* =================== Punkte =================== */
+const PTS = [['app','Aussehen',5],['nose','Nase',15],['pal','Gaumen',20],['all','Gesamteindruck & Potenzial',10]];
+function mid(k){ return tst[k]!=null ? tst[k] : 2 }
+function autoPoints(){
+  const groups = new Set([...aromas].map(a=>WHEEL.findIndex(g=>g.a.includes(a)))).size;
+  const app = tst.clarity===1 ? 2 : 5;
+  const nose = tst.noseCond===1 ? 3 : Math.min(15, mid('noseInt')*2 + Math.min(5,groups) + (aromas.size>=6?2:aromas.size>=3?1:0));
+  const pal = Math.round(Math.min(20, mid('palInt')*1.5 + mid('finish')*2 + mid('balance')*1.5));
+  const q = mid('quality');
+  const all = Math.min(10, q*2 + (q>=3 && (tst.ready===0||tst.ready===1) ? 2 : q>=3 ? 1 : 0));
+  return {app, nose, pal, all};
+}
+function updateScores(){
+  const auto = autoPoints();
+  PTS.forEach(([k])=>{ if(!manual[k]) pts[k]=auto[k] });
+  const total = 50 + pts.app + pts.nose + pts.pal + pts.all;
+  const box = document.getElementById('scoreBox'); if(!box) return;
+  box.querySelector('.total').innerHTML = `${total}<small>${verbal(total)}</small>`;
+  PTS.forEach(([k])=>{
+    const row = box.querySelector(`[data-p="${k}"]`);
+    row.querySelector('input').value = pts[k];
+    row.querySelector('.v').innerHTML = `${pts[k]}${manual[k]?'<span class="man">angepasst</span>':''}`;
+  });
+  document.getElementById('radarBox').innerHTML = radarSvg(tst, curColor(), 260, true);
+}
+function verbal(p){ return p>=96?'außergewöhnlich':p>=90?'herausragend':p>=85?'sehr gut':p>=80?'gut':p>=75?'ordentlich':'unter Durchschnitt' }
+function starsFrom(p){ return p>=95?5:p>=90?4:p>=84?3:p>=78?2:1 }
+
+/* =================== Verkostungsformular =================== */
+function curColor(){ const w=db.wines.find(x=>x.id===currentId); return w?w.color:'red' }
+function seg(k){ return `<div class="seg-row"><div class="seg-label">${S[k].l}</div><div class="seg" data-k="${k}">${S[k].o.map((o,i)=>`<button type="button" data-i="${i}" class="${tst[k]===i?'on':''}">${o}</button>`).join('')}</div></div>` }
+function renderTasteBody(){
+  const color = curColor();
+  const body = document.getElementById('tasteBody');
+  if (tMode==='quick'){
+    body.innerHTML = `<div class="h3">Eindruck</div><div class="starpick" id="starpick">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" class="${i<=quickStars?'on':''}">★</button>`).join('')}</div>`;
+    return;
+  }
+  const colKey = color==='red' ? 'colRed' : color==='rose' ? 'colRose' : 'colWhite';
+  body.innerHTML = `
+    <div class="h3">Auge</div>${seg('clarity')}${seg('appInt')}${seg(colKey)}
+    <div class="h3">Nase</div>${seg('noseCond')}${seg('noseInt')}${seg('dev')}
+    <div class="h3">Aromarad</div><div id="wheelBox"></div>
+    <div class="h3">Gaumen</div>${seg('sweet')}${seg('acid')}${hasTannin(color)?seg('tannin'):''}${seg('alc')}${seg('body')}${color==='spark'?seg('mousse'):''}${seg('palInt')}${seg('finish')}${seg('balance')}
+    <div id="radarBox"></div>
+    <div class="h3">Fazit</div>${seg('quality')}${seg('ready')}
+    <div class="h3">Punkte</div>
+    <div class="score" id="scoreBox">
+      <div class="total"></div>
+      ${PTS.map(([k,l,max])=>`<div class="srow" data-p="${k}"><span>${l} <span style="color:var(--muted);font-style:italic">bis ${max}</span></span><span class="v"></span><input type="range" min="0" max="${max}" step="1"></div>`).join('')}
+      <div style="text-align:center;font-style:italic;color:var(--muted);font-size:14px;margin-top:10px">50 Grundpunkte plus Teilwerte. Die Teilwerte folgen deinen Angaben, bis du einen Regler selbst bewegst.</div>
+      <button type="button" class="reset" id="btnResetPts">Alle Teilwerte wieder automatisch</button>
+    </div>`;
+  renderWheel(); updateScores();
+}
+function openTasting(){
+  const w = db.wines.find(x=>x.id===currentId);
+  tst = {}; aromas = new Set(); activeGroup = 0; manual = {}; pts = {}; quickStars = 0; tMode = 'full';
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on', b.dataset.m==='full'));
+  document.getElementById('tWinery').textContent = w.winery;
+  document.getElementById('tName').textContent = `${w.name} ${w.vintage||''}`.trim();
+  document.getElementById('tOccasion').value = ''; document.getElementById('tText').value = '';
+  const d = document.getElementById('tDeduct'); d.checked = w.qty>0; d.disabled = w.qty<1;
+  renderTasteBody(); openSheet('sheetTaste');
+}
+
+/* =================== Detail =================== */
 function openSheet(id){ const s=document.getElementById(id); s.classList.add('open'); s.scrollTop=0 }
 function closeSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open')) }
 
@@ -502,7 +593,7 @@ function showDetail(id){
   if (w.from && w.to){
     const min = Math.min(w.from, YEAR) - 2, max = Math.max(w.to, YEAR) + 2, span = max-min;
     const pct = y => ((y-min)/span*100).toFixed(1)+'%';
-    windowHtml = `<div class="window"><div class="label">Trinkfenster</div>
+    windowHtml = `<div class="window"><span class="lbl">Trinkfenster</span>
       <div class="track"><div class="fill" style="left:${pct(w.from)};right:calc(100% - ${pct(w.to)})"></div><div class="now" style="left:${pct(YEAR)}"></div></div>
       <div class="track-legend"><span>${w.from} bis ${w.to}</span><span>Strich = heute ${YEAR}</span></div></div>`;
   }
@@ -510,26 +601,24 @@ function showDetail(id){
   document.getElementById('detail').innerHTML = `
     <div class="winery">${esc(w.winery)}</div>
     <div class="wname">${esc(w.name)}</div>
-    <div style="color:var(--muted)">${w.vintage||'ohne Jahrgang'} · ${COLORS[w.color]}</div>
-    ${s?`<span class="badge st-${s[0]}">${s[1]}</span>`:''}
+    <div class="vint">${w.vintage||'N.V.'}</div>
+    <div style="font-style:italic;color:var(--muted)">${COLORS[w.color]}${s?` · <span class="st-${s[0]}">${s[1]}</span>`:''}</div>
     <div class="facts">
-      <div class="fact"><span>Im Keller</span>${w.qty} Flaschen</div>
-      <div class="fact"><span>Wert</span>${w.price?eur(w.price*w.qty)+' € ('+eur(w.price)+' € je Fl.)':'nicht erfasst'}</div>
-      <div class="fact"><span>Rebsorte</span>${esc(w.grape)||'nicht erfasst'}</div>
-      <div class="fact"><span>Herkunft</span>${esc([w.region,w.country].filter(Boolean).join(', '))||'nicht erfasst'}</div>
-      <div class="fact" style="grid-column:1/3"><span>Lagerort</span>${esc([w.rack&&'Regal '+w.rack,w.row&&'Reihe '+w.row,w.slot&&'Platz '+w.slot].filter(Boolean).join(' · '))||'nicht erfasst'}</div>
-      ${w.note?`<div class="fact" style="grid-column:1/3"><span>Notiz</span>${esc(w.note)}</div>`:''}
+      <div class="fact"><span class="lbl">Im Keller</span>${w.qty} ${w.qty===1?'Flasche':'Flaschen'}</div>
+      <div class="fact"><span class="lbl">Wert</span>${w.price?eur(w.price*w.qty)+' € <i style="color:var(--muted)">('+eur(w.price)+' € je Fl.)</i>':'nicht erfasst'}</div>
+      <div class="fact"><span class="lbl">Rebsorte</span>${esc(w.grape)||'nicht erfasst'}</div>
+      <div class="fact"><span class="lbl">Herkunft</span>${esc([w.region,w.country].filter(Boolean).join(', '))||'nicht erfasst'}</div>
+      <div class="fact" style="grid-column:1/3"><span class="lbl">Lagerort</span>${esc([w.rack&&'Regal '+w.rack,w.row&&'Reihe '+w.row,w.slot&&'Platz '+w.slot].filter(Boolean).join(' · '))||'nicht erfasst'}</div>
+      ${w.note?`<div class="fact" style="grid-column:1/3"><span class="lbl">Notiz</span>${esc(w.note)}</div>`:''}
     </div>
     ${windowHtml}
     <div class="actions">
-      <button class="btn primary" id="btnOpen" ${w.qty<1?'disabled':''}>Flasche öffnen</button>
+      <button class="btn primary" id="btnTaste">${w.qty>0?'Flasche öffnen & verkosten':'Verkosten'}</button>
       <button class="btn" id="btnPlus">+1 Flasche</button>
       <button class="btn danger" id="btnDelete">Löschen</button>
     </div>
-    <div class="notes"><h3>Verkostungsnotizen</h3>${notes.length?notes.map(h=>`
-      <div class="note"><div class="d">${new Date(h.date).toLocaleDateString('de-DE')}${h.occasion?' · '+esc(h.occasion):''}</div>
-      ${h.rating?`<div class="r">${'★'.repeat(h.rating)}${'☆'.repeat(5-h.rating)}</div>`:''}
-      ${h.text?`<div style="line-height:1.45">${esc(h.text)}</div>`:''}</div>`).join(''):'<div class="note" style="color:var(--muted);font-style:italic">Noch keine Notizen.</div>'}</div>`;
+    <div class="h3">Verkostungen</div>
+    ${notes.length?notes.map(h=>noteHtml(h,false)).join(''):'<div class="empty" style="padding:10px">Noch keine Verkostung.</div>'}`;
   openSheet('sheetDetail');
 }
 
@@ -541,18 +630,7 @@ function showForm(id){
   openSheet('sheetForm');
 }
 
-function renderStars(){ document.getElementById('stars').innerHTML = [1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" class="${i<=rating?'on':''}">★</button>`).join('') }
-
-function setTheme(t){
-  db.theme = t; document.body.dataset.theme = t; save();
-  document.querySelectorAll('.switcher button').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
-  document.getElementById('themeName').textContent = THEMES[t];
-  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
-  render();
-}
-
-// ===== Ereignisse =====
-document.querySelector('.switcher').addEventListener('click', e=>{ if(e.target.dataset.t) setTheme(e.target.dataset.t) });
+/* =================== Ereignisse =================== */
 document.getElementById('chips').addEventListener('click', e=>{ if(e.target.dataset.f){ filter=e.target.dataset.f; render() } });
 document.getElementById('search').addEventListener('input', e=>{ query=e.target.value; render() });
 document.getElementById('list').addEventListener('click', e=>{ const c=e.target.closest('.card'); if(c) showDetail(c.dataset.id) });
@@ -573,35 +651,67 @@ document.getElementById('btnSave').addEventListener('click', ()=>{
   const d = Object.fromEntries(new FormData(f));
   ['vintage','qty','price','from','to'].forEach(k=> d[k] = d[k]==='' ? null : Number(d[k]));
   d.qty = d.qty || 0;
+  const wasEdit = editingId;
   if (editingId){ Object.assign(db.wines.find(x=>x.id===editingId), d) }
   else { db.wines.push({id:uid(), ...d}) }
   save(); render(); closeSheets();
-  if (editingId) showDetail(editingId);
-  toast(editingId ? 'Gespeichert.' : 'Wein hinzugefügt.');
+  if (wasEdit) showDetail(wasEdit);
+  toast(wasEdit ? 'Gespeichert.' : 'Wein eingetragen.');
 });
 
 document.getElementById('detail').addEventListener('click', e=>{
   const w = db.wines.find(x=>x.id===currentId);
-  if (e.target.id==='btnOpen'){
-    rating = 0; renderStars(); document.getElementById('openForm').reset();
-    document.getElementById('openWine').textContent = `${w.name} ${w.vintage||''}`.trim();
-    openSheet('sheetOpen');
-  }
+  if (e.target.id==='btnTaste') openTasting();
   if (e.target.id==='btnPlus'){ w.qty++; save(); render(); showDetail(w.id) }
   if (e.target.id==='btnDelete' && confirm(`„${w.name}“ wirklich löschen?`)){
     db.wines = db.wines.filter(x=>x.id!==w.id); save(); render(); closeSheets(); toast('Gelöscht.');
   }
 });
-document.getElementById('stars').addEventListener('click', e=>{ if(e.target.dataset.s){ rating=+e.target.dataset.s; renderStars() } });
-document.getElementById('btnOpenSave').addEventListener('click', ()=>{
+
+document.getElementById('mode').addEventListener('click', e=>{
+  const m = e.target.dataset.m; if(!m) return; tMode = m;
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on', b.dataset.m===m));
+  renderTasteBody();
+});
+document.getElementById('tasteBody').addEventListener('click', e=>{
+  const sb = e.target.closest('.seg button');
+  if (sb){
+    const k = sb.parentElement.dataset.k, i = +sb.dataset.i;
+    tst[k] = tst[k]===i ? undefined : i;
+    sb.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on', tst[k]===+b.dataset.i));
+    updateScores(); return;
+  }
+  const ar = e.target.closest('[data-a]');
+  if (ar){ const a = ar.dataset.a; aromas.has(a)?aromas.delete(a):aromas.add(a);
+    const gi = WHEEL.findIndex(g=>g.a.includes(a)); if (gi>=0) activeGroup = gi;
+    renderWheel(); updateScores(); return; }
+  const gr = e.target.closest('[data-g]');
+  if (gr){ activeGroup = +gr.dataset.g; renderWheel(); return; }
+  const st = e.target.closest('[data-s]');
+  if (st){ quickStars = +st.dataset.s; renderTasteBody(); return; }
+  if (e.target.id==='btnResetPts'){ manual = {}; updateScores(); }
+});
+document.getElementById('tasteBody').addEventListener('input', e=>{
+  const row = e.target.closest('[data-p]'); if(!row) return;
+  const k = row.dataset.p; manual[k] = true; pts[k] = +e.target.value; updateScores();
+});
+
+document.getElementById('btnTasteSave').addEventListener('click', ()=>{
   const w = db.wines.find(x=>x.id===currentId);
-  const f = document.getElementById('openForm');
-  w.qty = Math.max(0, w.qty-1);
-  db.history.push({id:uid(), wineId:w.id, label:`${w.winery}, ${w.name} ${w.vintage||''}`.trim(), date:new Date().toISOString(), rating, occasion:f.elements.occasion.value.trim(), text:f.elements.text.value.trim()});
-  save(); render();
-  document.getElementById('sheetOpen').classList.remove('open');
+  const deduct = document.getElementById('tDeduct').checked && w.qty>0;
+  const entry = {id:uid(), wineId:w.id, label:`${w.winery}, ${w.name} ${w.vintage||''}`.trim(), date:new Date().toISOString(),
+    occasion:document.getElementById('tOccasion').value.trim(), text:document.getElementById('tText').value.trim()};
+  if (tMode==='full'){
+    const total = 50 + pts.app + pts.nose + pts.pal + pts.all;
+    const t = {}; Object.keys(tst).forEach(k=>{ if(tst[k]!=null) t[k]=tst[k] });
+    entry.tasting = {...t, aromas:[...aromas], points:{...pts, total}};
+    entry.rating = starsFrom(total);
+  } else entry.rating = quickStars;
+  if (deduct) w.qty--;
+  db.history.push(entry); save(); render();
+  document.getElementById('sheetTaste').classList.remove('open');
   showDetail(w.id);
-  toast(`Zum Wohl. Noch ${w.qty} Flasche${w.qty===1?'':'n'} im Keller.`);
+  toast(entry.tasting ? `Gespeichert: ${entry.tasting.points.total} Punkte. Zum Wohl.` : 'Notiz gespeichert. Zum Wohl.');
 });
 
 document.getElementById('btnExport').addEventListener('click', ()=>{
@@ -611,14 +721,14 @@ document.getElementById('btnExport').addEventListener('click', ()=>{
 });
 document.getElementById('btnImport').addEventListener('click', ()=>document.getElementById('fileImport').click());
 document.getElementById('fileImport').addEventListener('change', async e=>{
-  try { const d = JSON.parse(await e.target.files[0].text()); if(!d.wines) throw 0; db=d; save(); setTheme(db.theme||'A'); toast('Daten importiert.') }
+  try { const d = JSON.parse(await e.target.files[0].text()); if(!d.wines) throw 0; db=d; db.history=db.history||[]; save(); render(); toast('Daten importiert.') }
   catch(err){ toast('Diese Datei kann nicht gelesen werden.') }
   e.target.value='';
 });
-document.getElementById('btnSample').addEventListener('click', ()=>{ if(confirm('Aktuellen Keller durch Beispielweine ersetzen?')){ db=seed(db.theme); save(); render(); toast('Beispielweine geladen.') } });
-document.getElementById('btnClear').addEventListener('click', ()=>{ if(confirm('Wirklich alle Weine und Notizen löschen?')){ db={wines:[],history:[],theme:db.theme}; save(); render(); toast('Keller geleert.') } });
+document.getElementById('btnSample').addEventListener('click', ()=>{ if(confirm('Aktuellen Keller durch Beispielweine ersetzen?')){ db=seed(); save(); render(); toast('Beispielweine geladen.') } });
+document.getElementById('btnClear').addEventListener('click', ()=>{ if(confirm('Wirklich alle Weine und Verkostungen löschen?')){ db={wines:[],history:[]}; save(); render(); toast('Keller geleert.') } });
 
-setTheme(['A','B','C','D'].includes(db.theme) ? db.theme : 'A');
+render();
 </script>
 </body>
 </html>
